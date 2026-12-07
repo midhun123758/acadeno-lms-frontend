@@ -529,12 +529,29 @@ export default function DailyTasks() {
                   <div
                     style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%' }}
                   >
-                    <span
-                      onClick={() => setViewTaskId(t.id)}
-                      style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
-                    >
-                      {t.title}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span
+                        onClick={() => setViewTaskId(t.id)}
+                        style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
+                      >
+                        {t.title}
+                      </span>
+                      {t.trainer_name && (
+                        <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600, fontSize: '12px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginTop: 6, fontSize: '12.5px', color: 'var(--muted)', fontWeight: 600 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Calendar size={12} /> Expected Completion: <strong style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</strong>
+                      </span>
+                      {t.completed_on && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <CheckCircle2 size={12} /> Settled on: <strong style={{ color: 'var(--ink)' }}>{t.completed_on}</strong>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Actions */}
