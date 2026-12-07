@@ -531,13 +531,13 @@ export default function DailyTasks() {
                   key={t.id}
                   className={`card ${isDone ? 'done' : ''}`}
                   style={{
-                    padding: '16px 20px',
+                    padding: '12px 16px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     borderLeft: isDone ? '5px solid #10b981' : isToday ? '5px solid #6366f1' : '5px solid transparent',
                     flexWrap: 'wrap',
-                    gap: 14,
+                    gap: 10,
                   }}
                 >
                   <div
@@ -553,7 +553,7 @@ export default function DailyTasks() {
                             setExpandedTaskId((cur) => (cur === t.id ? null : t.id));
                           }
                         }}
-                        style={{ fontSize: '19px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
+                        style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
                       >
                         {t.title}
                       </span>
@@ -567,9 +567,9 @@ export default function DailyTasks() {
                             position: 'absolute',
                             top: '100%',
                             left: 0,
-                            paddingTop: '8px',
+                            paddingTop: '6px',
                             zIndex: 60,
-                            width: 'min(480px, 100%)',
+                            width: 'min(360px, 100%)',
                             maxWidth: 'calc(100vw - 48px)',
                           }}
                         >
@@ -577,35 +577,35 @@ export default function DailyTasks() {
                           style={{
                             background: 'var(--surface)',
                             border: '1px solid var(--line)',
-                            borderRadius: 14,
-                            boxShadow: '0 18px 44px rgba(15, 23, 42, 0.2)',
-                            padding: '18px 20px',
+                            borderRadius: 12,
+                            boxShadow: '0 14px 34px rgba(15, 23, 42, 0.16)',
+                            padding: '12px 14px',
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: 10,
+                            gap: 7,
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                            <b style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>{t.title}</b>
-                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <b style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{t.title}</b>
+                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
                               {isDone ? 'Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
                             </span>
                           </div>
 
                           {t.trainer_name && (
-                            <div style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>
+                            <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
                               Trainer: <b style={{ color: 'var(--ink)' }}>{t.trainer_name}</b>
                             </div>
                           )}
 
                           {t.description && (
-                            <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.45 }}>
+                            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.4 }}>
                               {t.description}
                             </p>
                           )}
 
                           {Array.isArray(t.student_topics) && t.student_topics.length > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)', maxHeight: 260, overflowY: 'auto' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 6, borderTop: '1px solid var(--line)', maxHeight: 165, overflowY: 'auto' }}>
                               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                                 Assigned Students & Topics
                               </div>
@@ -773,7 +773,7 @@ export default function DailyTasks() {
                     )}
 
                     {/* Metadata Footer */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '10px', flexWrap: 'wrap', fontSize: '15px', color: 'var(--muted)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '8px', flexWrap: 'wrap', fontSize: '13px', color: 'var(--muted)' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', fontWeight: 600 }}>
                         <Calendar size={15} /> Expected Completion: <b style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</b>
                       </span>
