@@ -541,7 +541,7 @@ export default function DailyTasks() {
                   }}
                 >
                   <div
-                    style={{ flex: 1, minWidth: '280px', position: 'relative' }}
+                    style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%', position: 'relative' }}
                     onMouseEnter={() => handleTaskMouseEnter(t.id)}
                     onMouseLeave={handleTaskMouseLeave}
                   >
@@ -569,8 +569,8 @@ export default function DailyTasks() {
                             left: 0,
                             paddingTop: '8px',
                             zIndex: 60,
-                            width: 440,
-                            maxWidth: '90vw',
+                            width: 'min(480px, 100%)',
+                            maxWidth: 'calc(100vw - 48px)',
                           }}
                         >
                         <div
@@ -605,7 +605,7 @@ export default function DailyTasks() {
                           )}
 
                           {Array.isArray(t.student_topics) && t.student_topics.length > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)', maxHeight: 200, overflowY: 'auto' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)', maxHeight: 260, overflowY: 'auto' }}>
                               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                                 Assigned Students & Topics
                               </div>
