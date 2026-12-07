@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { fetchWithAuth, getCachedData } from '../api';
-import { CheckCircle, CheckCircle2, Clock, Plus, Search, Filter, Trash2, Calendar, User, Users, UserCheck, BookOpen, AlertCircle, FileText, ClipboardList, Pencil } from 'lucide-react';
+import { CheckCircle, CheckCircle2, Clock, Plus, Search, Filter, Trash2, Calendar, User, Users, UserCheck, BookOpen, AlertCircle, FileText, ClipboardList, Pencil, Eye, X } from 'lucide-react';
 
 export default function DailyTasks() {
   const { user } = useAuth();
@@ -44,25 +44,11 @@ export default function DailyTasks() {
   });
   const [taskEntries, setTaskEntries] = useState([{ student_id: '', topic: '' }]);
   const [expandedTaskId, setExpandedTaskId] = useState(null);
-  const [hoveredTaskId, setHoveredTaskId] = useState(null);
+  const [viewTaskId, setViewTaskId] = useState(null);
   const [editingTaskId, setEditingTaskId] = useState(null);
   const [savingTask, setSavingTask] = useState(false);
-  const hoverCloseTimer = React.useRef(null);
 
-  const handleTaskMouseEnter = (taskId) => {
-    if (hoverCloseTimer.current) {
-      clearTimeout(hoverCloseTimer.current);
-      hoverCloseTimer.current = null;
-    }
-    setHoveredTaskId(taskId);
-  };
-
-  const handleTaskMouseLeave = () => {
-    if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current);
-    hoverCloseTimer.current = setTimeout(() => {
-      setHoveredTaskId(null);
-    }, 120);
-  };
+  const viewTask = tasks.find((item) => item.id === viewTaskId) || null;
 
   const loadData = async () => {
     try {
@@ -680,6 +666,14 @@ export default function DailyTasks() {
 
                   {/* Actions */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn ghost sm"
+                      style={{ fontSize: '13px', fontWeight: 600, padding: '6px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                      onClick={() => setViewTaskId(t.id)}
+                    >
+                      <Eye size={14} /> View
+                    </button>
                     {Array.isArray(t.student_topics) && t.student_topics.length > 0 && (
                       <button
                         type="button"
@@ -904,6 +898,139 @@ export default function DailyTasks() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW TASK DETAILS MODAL */}
+      {viewTask && (
+        <div className="overlay" onClick={() => setViewTaskId(null)}>
+          <div className="sheet" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
+              <div style={{ minWidth: 0 }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>{viewTask.title}</h2>
+                {viewTask.trainer_name && (
+                  <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
+                    Trainer: <b style={{ color: 'var(--ink)' }}>{viewTask.trainer_name}</b>
+                  </div>
+                )}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                <span
+                  className={`pill ${viewTask.status === 'completed' ? 'ok' : viewTask.status === 'in_progress' ? '' : 'warn'}`}
+                  style={{ fontSize: 12, fontWeight: 700 }}
+                >
+                  {viewTask.status === 'completed' ? 'Completed' : viewTask.status === 'in_progress' ? 'In Progress' : 'Pending'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setViewTaskId(null)}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 8,
+                    border: '1px solid var(--line)',
+                    background: 'var(--surface-2)',
+                    color: 'var(--ink)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+
+            {viewTask.description && (
+              <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+                {viewTask.description}
+              </p>
+            )}
+
+            {Array.isArray(viewTask.student_topics) && viewTask.student_topics.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', maxHeight: 240, overflowY: 'auto' }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Assigned Students & Topics
+                </div>
+                {viewTask.student_topics.map((item) => (
+                  <label
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      padding: '7px 10px',
+                      borderRadius: 8,
+                      background: 'var(--surface-2)',
+                      border: '1px solid var(--line)',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <input
+                        type="checkbox"
+                        checked={!!item.completed}
+                        onChange={() => handleToggleTopicItem(viewTask.id, item.id)}
+                        style={{ width: 15, height: 15, accentColor: '#10b981', cursor: 'pointer' }}
+                      />
+                      <b style={{ color: 'var(--ink)', textDecoration: item.completed ? 'line-through' : 'none' }}>
+                        {item.student_name || 'All Students'}
+                      </b>
+                      <span style={{ color: 'var(--muted)' }}>— {item.topic}</span>
+                    </span>
+                    <span className={`pill ${item.completed ? 'ok' : 'warn'}`} style={{ fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                      {item.completed ? 'Done' : 'Pending'}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, padding: '10px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', fontSize: 13 }}>
+                <div>
+                  Student: <b style={{ color: 'var(--ink)' }}>{viewTask.student_name || 'All Students'}</b>
+                </div>
+                {viewTask.topic && (
+                  <div>
+                    Assigned Topic: <b style={{ color: 'var(--ink)' }}>{viewTask.topic}</b>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {viewTask.remarks && (
+              <div style={{ marginTop: 10, fontSize: 13, color: 'var(--muted)', fontStyle: 'italic', background: 'var(--surface-2)', padding: '7px 10px', borderRadius: 8 }}>
+                Note: {viewTask.remarks}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 600 }}>
+                Expected Completion: <b style={{ color: 'var(--ink)' }}>{viewTask.deadline || 'Today'}</b>
+                {viewTask.completed_on && (
+                  <> · Settled on: <b style={{ color: 'var(--ink)' }}>{viewTask.completed_on}</b></>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={() => {
+                    const taskToEdit = viewTask;
+                    setViewTaskId(null);
+                    openEditModal(taskToEdit);
+                  }}
+                >
+                  Edit
+                </button>
+                <button type="button" className="btn sm" onClick={() => setViewTaskId(null)}>
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
