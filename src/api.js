@@ -60,10 +60,24 @@ export async function fetchWithAuth(endpoint, options = {}) {
     ...options.headers,
   };
 
-  let response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  const method = (options.method || 'GET').toUpperCase();
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch (err) {
+    if (method === 'GET') {
+      await new Promise((r) => setTimeout(r, 400));
+      response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers,
+      });
+    } else {
+      throw err;
+    }
+  }
 
   // If 401 Unauthorized, attempt refresh
   if (response.status === 401) {
@@ -101,7 +115,6 @@ export async function fetchWithAuth(endpoint, options = {}) {
     throw new Error(err.detail || err.error || 'Request failed');
   }
 
-  const method = (options.method || 'GET').toUpperCase();
   const data = await response.json();
   if (method === 'GET') {
     _getCache.set(endpoint, data);
