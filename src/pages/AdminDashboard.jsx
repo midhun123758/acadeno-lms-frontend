@@ -371,359 +371,6 @@ export default function AdminDashboard() {
             )}
           </div>
 
-          {/* Students Day-to-Day Attendance (Live Roster) */}
-          <div className="sec" id="student-attendance-roster" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <h2>Students Day Attendance (Live Roster)</h2>
-              <p className="small muted">Live attendance status across all students for today, as recorded by trainers.</p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Link to="/attendance" className="seeall" style={{ fontWeight: 600 }}>Mark & Manage Attendance →</Link>
-            </div>
-          </div>
-
-          <div className="card" style={{ padding: '16px' }}>
-            {(() => {
-              const presentCount = studentsDailyAttendance.filter(s => s.today_status === 'present').length;
-              const lateCount = studentsDailyAttendance.filter(s => s.today_status === 'late').length;
-              const halfDayCount = studentsDailyAttendance.filter(s => s.today_status === 'half_day').length;
-              const absentCount = studentsDailyAttendance.filter(s => s.today_status === 'absent').length;
-              const unmarkedCount = studentsDailyAttendance.filter(s => !s.today_status || s.today_status === 'unmarked').length;
-
-              const filteredList = studentsDailyAttendance.filter(s => {
-                const q = studentAttSearch.toLowerCase().trim();
-                if (q) {
-                  const matchName = s.name?.toLowerCase().includes(q);
-                  const matchReg = s.reg_no?.toLowerCase().includes(q);
-                  const matchCourse = s.course_name?.toLowerCase().includes(q);
-                  if (!matchName && !matchReg && !matchCourse) return false;
-                }
-                if (studentAttFilter === 'all') return true;
-                if (studentAttFilter === 'unmarked') return !s.today_status || s.today_status === 'unmarked';
-                return s.today_status === studentAttFilter;
-              });
-
-              return (
-                <div>
-                  {/* Clean Filter Toolbar */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {[
-                        { key: 'all', label: `All (${studentsDailyAttendance.length})` },
-                        { key: 'present', label: `Present (${presentCount})` },
-                        { key: 'late', label: `Late (${lateCount})` },
-                        { key: 'half_day', label: `Half Day (${halfDayCount})` },
-                        { key: 'absent', label: `Absent (${absentCount})` },
-                        { key: 'unmarked', label: `Unmarked (${unmarkedCount})` },
-                      ].map(tab => (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          className={`btn sm ${studentAttFilter === tab.key ? '' : 'ghost'}`}
-                          style={{ padding: '5px 12px', fontSize: '12px', fontWeight: 600 }}
-                          onClick={() => setStudentAttFilter(tab.key)}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div style={{ minWidth: '220px' }}>
-                      <input
-                        type="text"
-                        className="inp"
-                        style={{ padding: '6px 12px', fontSize: '13px', width: '100%' }}
-                        placeholder="Search student or course..."
-                        value={studentAttSearch}
-                        onChange={(e) => setStudentAttSearch(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Table of Students */}
-                  {filteredList.length > 0 ? (
-                    <div style={{ overflowX: 'auto' }}>
-                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
-                        <thead>
-                          <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--muted)' }}>
-                            <th style={{ padding: '8px 12px' }}>Student</th>
-                            <th style={{ padding: '8px 12px' }}>Course</th>
-                            <th style={{ padding: '8px 12px' }}>Today's Status</th>
-                            <th style={{ padding: '8px 12px' }}>Marked By</th>
-                            <th style={{ padding: '8px 12px', textAlign: 'right' }}>Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filteredList.map(st => {
-                            const isPresent = st.today_status === 'present';
-                            const isLate = st.today_status === 'late';
-                            const isHalf = st.today_status === 'half_day';
-                            const isAbsent = st.today_status === 'absent';
-
-                            let pillColor = '#f1f5f9';
-                            let pillBorder = '#cbd5e1';
-                            let pillText = '#475569';
-                            let statusIcon = <MinusCircle size={12} />;
-                            let label = 'Not Marked';
-
-                            if (isPresent) {
-                              pillColor = '#f0fdf4';
-                              pillBorder = '#bbf7d0';
-                              pillText = '#15803d';
-                              statusIcon = <CheckCircle2 size={12} />;
-                              label = 'Present';
-                            } else if (isLate) {
-                              pillColor = '#fefce8';
-                              pillBorder = '#fef08a';
-                              pillText = '#a16207';
-                              statusIcon = <Clock size={12} />;
-                              label = 'Late';
-                            } else if (isHalf) {
-                              pillColor = '#fff7ed';
-                              pillBorder = '#fed7aa';
-                              pillText = '#c2410c';
-                              statusIcon = <Hourglass size={12} />;
-                              label = 'Half Day';
-                            } else if (isAbsent) {
-                              pillColor = '#fef2f2';
-                              pillBorder = '#fecaca';
-                              pillText = '#b91c1c';
-                              statusIcon = <XCircle size={12} />;
-                              label = 'Absent';
-                            }
-
-                            return (
-                              <tr key={st.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                <td style={{ padding: '10px 12px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span className="av sm" style={{ '--h': 210 }}>
-                                      {st.name?.slice(0, 2).toUpperCase() || 'ST'}
-                                    </span>
-                                    <div>
-                                      <b>{st.name}</b>
-                                      <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{st.reg_no}</div>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td style={{ padding: '10px 12px', color: 'var(--ink)' }}>
-                                  {st.course_name}
-                                </td>
-                                <td style={{ padding: '10px 12px' }}>
-                                  <span style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    padding: '4px 10px',
-                                    borderRadius: '12px',
-                                    fontSize: '12px',
-                                    fontWeight: 600,
-                                    background: pillColor,
-                                    border: `1px solid ${pillBorder}`,
-                                    color: pillText,
-                                  }}>
-                                    {statusIcon} {label}
-                                  </span>
-                                </td>
-                                <td style={{ padding: '10px 12px', color: 'var(--muted)', fontSize: '12px' }}>
-                                  {st.marked_by ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {st.marked_by}</span>) : '—'}
-                                </td>
-                                <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                                  <Link
-                                    to="/attendance"
-                                    className="btn ghost sm"
-                                    style={{ padding: '3px 8px', fontSize: '11px' }}
-                                  >
-                                    Update in Attendance ↗
-                                  </Link>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="empty" style={{ padding: '20px' }}>
-                      No students match this attendance filter.
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* Trainer Daily Expected Tasks & Settlements */}
-          <div className="sec" id="daily-tasks" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <h2>Day-to-Day Expected Tasks (Every Trainer)</h2>
-              <p className="small muted">Direct visibility into daily syllabus topics, student assignments, and progress for every trainer.</p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Link to="/daily-tasks" className="seeall" style={{ fontWeight: 600 }}>Open Full Task Manager →</Link>
-              <button className="btn sm" onClick={() => setShowAdminTaskModal(true)} style={{ whiteSpace: 'nowrap' }}>
-                + Assign Task to Trainer
-              </button>
-            </div>
-          </div>
-          <div className="card" style={{ padding: '16px' }}>
-            {(() => {
-              const todayStr = new Date().toISOString().split('T')[0];
-              const uniqueTrainers = Array.from(new Set(trainerDailyTasks.map(t => t.trainer_name).filter(Boolean)));
-
-              const filteredTasks = trainerDailyTasks.filter((t) => {
-                if (trainerFilter !== 'all' && t.trainer_name !== trainerFilter) return false;
-                if (taskFilter === 'today') return t.deadline === todayStr;
-                if (taskFilter === 'pending') return t.status !== 'completed';
-                if (taskFilter === 'completed') return t.status === 'completed';
-                return true;
-              });
-
-              return (
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '14px' }}>
-                    <div className="tabs" style={{ marginBottom: 0 }}>
-                      {[
-                        ['all', 'All Tasks', trainerDailyTasks.length],
-                        ['today', "Today's Target", trainerDailyTasks.filter((t) => t.deadline === todayStr).length],
-                        ['pending', 'Pending / In Progress', trainerDailyTasks.filter((t) => t.status !== 'completed').length],
-                        ['completed', 'Completed', trainerDailyTasks.filter((t) => t.status === 'completed').length],
-                      ].map(([key, label, count]) => (
-                        <button
-                          key={key}
-                          role="tab"
-                          aria-selected={taskFilter === key}
-                          onClick={() => setTaskFilter(key)}
-                        >
-                          {label} ({count})
-                        </button>
-                      ))}
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>Trainer:</span>
-                      <select
-                        className="inp"
-                        style={{ width: 'auto', padding: '6px 12px', fontSize: '13px', height: '36px' }}
-                        value={trainerFilter}
-                        onChange={(e) => setTrainerFilter(e.target.value)}
-                      >
-                        <option value="all">Every Trainer ({trainerDailyTasks.length})</option>
-                        {uniqueTrainers.map(name => (
-                          <option key={name} value={name}>
-                            {name} ({trainerDailyTasks.filter(t => t.trainer_name === name).length})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {filteredTasks.length > 0 ? (
-                    <div>
-                      {filteredTasks.map((t) => {
-                        const isToday = t.deadline === todayStr;
-                        const isDone = t.status === 'completed';
-                        return (
-                          <div
-                            className={`trow ${isDone ? 'done' : ''}`}
-                            key={t.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              padding: '12px 14px',
-                              borderLeft: isDone ? '4px solid #10b981' : isToday ? '4px solid #6366f1' : '4px solid transparent',
-                              marginBottom: '8px',
-                            }}
-                          >
-                            <div className="tx" style={{ flex: 1, paddingRight: '14px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                <b style={{ fontSize: '14px' }}>{t.title}</b>
-                                <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600 }}>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
-                                </span>
-                                {t.topic && (
-                                  <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontWeight: 600 }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {t.topic}</span>
-                                  </span>
-                                )}
-                                <span className="pill" style={{ background: t.student_name && t.student_name !== 'All Students' ? '#ecfdf5' : '#f1f5f9', color: t.student_name && t.student_name !== 'All Students' ? '#065f46' : '#475569', fontWeight: 500 }}>
-                                  {t.student_name && t.student_name !== 'All Students' ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Student: {t.student_name}</span>) : (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Users size={12} /> All Students</span>)}
-                                </span>
-                                {t.is_self_planned ? (
-                                  <span className="pill" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px' }}>
-                                    Trainer Daily Plan
-                                  </span>
-                                ) : (
-                                  <span className="pill" style={{ background: '#fef3c7', color: '#92400e', fontSize: '11px' }}>
-                                    Admin Assigned
-                                  </span>
-                                )}
-                                {isToday && !isDone && (
-                                  <span className="pill warn" style={{ fontSize: '11px' }}>
-                                    Expected Today
-                                  </span>
-                                )}
-                              </div>
-
-                              {t.description && (
-                                <p style={{ margin: '4px 0', color: 'var(--muted)', fontSize: '13px' }}>
-                                  {t.description}
-                                </p>
-                              )}
-
-                              {t.remarks && (
-                                <p style={{ margin: '3px 0', fontSize: '12px', color: '#6b7280', fontStyle: 'italic' }}>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><FileText size={12} /> Trainer Note: {t.remarks}</span>
-                                </p>
-                              )}
-
-                              <div className="meta2" style={{ display: 'flex', gap: '14px', marginTop: '6px', flexWrap: 'wrap' }}>
-                                <span className="small muted">
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Calendar size={12} /> Expected Completion:</span> <b>{t.deadline}</b>
-                                </span>
-                                <span className="small muted">
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Added by:</span> {t.assigned_by}
-                                </span>
-                                {t.completed_on && (
-                                  <span className="small muted">
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} /> Settled on:</span> <b>{t.completed_on}</b>
-                                  </span>
-                                )}
-                                <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`}>
-                                  {isDone ? 'Settled / Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <button
-                                className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                                style={{ minWidth: '110px' }}
-                                onClick={() => handleToggleAdminTask(t.id, t.status)}
-                              >
-                                {isDone ? 'Reopen' : 'Settle Task'}
-                              </button>
-                              <button
-                                className="btn ghost sm"
-                                style={{ padding: '6px 10px', color: '#ef4444' }}
-                                title="Delete task"
-                                onClick={() => handleDeleteAdminTask(t.id)}
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="empty" style={{ padding: '20px' }}>
-                      No trainer tasks found for this filter.
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
         </div>
 
         {/* Right Side Column */}
@@ -898,6 +545,360 @@ export default function AdminDashboard() {
             )}
           </div>
         </aside>
+      </div>
+
+      {/* Students Day-to-Day Attendance (Live Roster) */}
+      <div className="sec" id="student-attendance-roster" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h2>Students Day Attendance (Live Roster)</h2>
+          <p className="small muted">Live attendance status across all students for today, as recorded by trainers.</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Link to="/attendance" className="seeall" style={{ fontWeight: 600 }}>Mark & Manage Attendance →</Link>
+        </div>
+      </div>
+
+      <div className="card" style={{ padding: '16px' }}>
+        {(() => {
+          const presentCount = studentsDailyAttendance.filter(s => s.today_status === 'present').length;
+          const lateCount = studentsDailyAttendance.filter(s => s.today_status === 'late').length;
+          const halfDayCount = studentsDailyAttendance.filter(s => s.today_status === 'half_day').length;
+          const absentCount = studentsDailyAttendance.filter(s => s.today_status === 'absent').length;
+          const unmarkedCount = studentsDailyAttendance.filter(s => !s.today_status || s.today_status === 'unmarked').length;
+
+          const filteredList = studentsDailyAttendance.filter(s => {
+            const q = studentAttSearch.toLowerCase().trim();
+            if (q) {
+              const matchName = s.name?.toLowerCase().includes(q);
+              const matchReg = s.reg_no?.toLowerCase().includes(q);
+              const matchCourse = s.course_name?.toLowerCase().includes(q);
+              if (!matchName && !matchReg && !matchCourse) return false;
+            }
+            if (studentAttFilter === 'all') return true;
+            if (studentAttFilter === 'unmarked') return !s.today_status || s.today_status === 'unmarked';
+            return s.today_status === studentAttFilter;
+          });
+
+          return (
+            <div>
+              {/* Clean Filter Toolbar */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {[
+                    { key: 'all', label: `All (${studentsDailyAttendance.length})` },
+                    { key: 'present', label: `Present (${presentCount})` },
+                    { key: 'late', label: `Late (${lateCount})` },
+                    { key: 'half_day', label: `Half Day (${halfDayCount})` },
+                    { key: 'absent', label: `Absent (${absentCount})` },
+                    { key: 'unmarked', label: `Unmarked (${unmarkedCount})` },
+                  ].map(tab => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      className={`btn sm ${studentAttFilter === tab.key ? '' : 'ghost'}`}
+                      style={{ padding: '5px 12px', fontSize: '12px', fontWeight: 600 }}
+                      onClick={() => setStudentAttFilter(tab.key)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ minWidth: '220px' }}>
+                  <input
+                    type="text"
+                    className="inp"
+                    style={{ padding: '6px 12px', fontSize: '13px', width: '100%' }}
+                    placeholder="Search student or course..."
+                    value={studentAttSearch}
+                    onChange={(e) => setStudentAttSearch(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Table of Students */}
+              {filteredList.length > 0 ? (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--muted)' }}>
+                        <th style={{ padding: '8px 12px' }}>Student</th>
+                        <th style={{ padding: '8px 12px' }}>Course</th>
+                        <th style={{ padding: '8px 12px' }}>Today's Status</th>
+                        <th style={{ padding: '8px 12px' }}>Marked By</th>
+                        <th style={{ padding: '8px 12px', textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredList.map(st => {
+                        const isPresent = st.today_status === 'present';
+                        const isLate = st.today_status === 'late';
+                        const isHalf = st.today_status === 'half_day';
+                        const isAbsent = st.today_status === 'absent';
+
+                        let pillColor = '#f1f5f9';
+                        let pillBorder = '#cbd5e1';
+                        let pillText = '#475569';
+                        let statusIcon = <MinusCircle size={12} />;
+                        let label = 'Not Marked';
+
+                        if (isPresent) {
+                          pillColor = '#f0fdf4';
+                          pillBorder = '#bbf7d0';
+                          pillText = '#15803d';
+                          statusIcon = <CheckCircle2 size={12} />;
+                          label = 'Present';
+                        } else if (isLate) {
+                          pillColor = '#fefce8';
+                          pillBorder = '#fef08a';
+                          pillText = '#a16207';
+                          statusIcon = <Clock size={12} />;
+                          label = 'Late';
+                        } else if (isHalf) {
+                          pillColor = '#fff7ed';
+                          pillBorder = '#fed7aa';
+                          pillText = '#c2410c';
+                          statusIcon = <Hourglass size={12} />;
+                          label = 'Half Day';
+                        } else if (isAbsent) {
+                          pillColor = '#fef2f2';
+                          pillBorder = '#fecaca';
+                          pillText = '#b91c1c';
+                          statusIcon = <XCircle size={12} />;
+                          label = 'Absent';
+                        }
+
+                        return (
+                          <tr key={st.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '10px 12px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span className="av sm" style={{ '--h': 210 }}>
+                                  {st.name?.slice(0, 2).toUpperCase() || 'ST'}
+                                </span>
+                                <div>
+                                  <b>{st.name}</b>
+                                  <div style={{ fontSize: '11px', color: 'var(--muted)' }}>{st.reg_no}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td style={{ padding: '10px 12px', color: 'var(--ink)' }}>
+                              {st.course_name}
+                            </td>
+                            <td style={{ padding: '10px 12px' }}>
+                              <span style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                padding: '4px 10px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                background: pillColor,
+                                border: `1px solid ${pillBorder}`,
+                                color: pillText,
+                              }}>
+                                {statusIcon} {label}
+                              </span>
+                            </td>
+                            <td style={{ padding: '10px 12px', color: 'var(--muted)', fontSize: '12px' }}>
+                              {st.marked_by ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {st.marked_by}</span>) : '—'}
+                            </td>
+                            <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                              <Link
+                                to="/attendance"
+                                className="btn ghost sm"
+                                style={{ padding: '3px 8px', fontSize: '11px' }}
+                              >
+                                Update in Attendance ↗
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="empty" style={{ padding: '20px' }}>
+                  No students match this attendance filter.
+                </div>
+              )}
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* Trainer Daily Expected Tasks & Settlements */}
+      <div className="sec" id="daily-tasks" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h2>Day-to-Day Expected Tasks (Every Trainer)</h2>
+          <p className="small muted">Direct visibility into daily syllabus topics, student assignments, and progress for every trainer.</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Link to="/daily-tasks" className="seeall" style={{ fontWeight: 600 }}>Open Full Task Manager →</Link>
+          <button className="btn sm" onClick={() => setShowAdminTaskModal(true)} style={{ whiteSpace: 'nowrap' }}>
+            + Assign Task to Trainer
+          </button>
+        </div>
+      </div>
+      <div className="card" style={{ padding: '16px' }}>
+        {(() => {
+          const todayStr = new Date().toISOString().split('T')[0];
+          const uniqueTrainers = Array.from(new Set(trainerDailyTasks.map(t => t.trainer_name).filter(Boolean)));
+
+          const filteredTasks = trainerDailyTasks.filter((t) => {
+            if (trainerFilter !== 'all' && t.trainer_name !== trainerFilter) return false;
+            if (taskFilter === 'today') return t.deadline === todayStr;
+            if (taskFilter === 'pending') return t.status !== 'completed';
+            if (taskFilter === 'completed') return t.status === 'completed';
+            return true;
+          });
+
+          return (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '14px' }}>
+                <div className="tabs" style={{ marginBottom: 0 }}>
+                  {[
+                    ['all', 'All Tasks', trainerDailyTasks.length],
+                    ['today', "Today's Target", trainerDailyTasks.filter((t) => t.deadline === todayStr).length],
+                    ['pending', 'Pending / In Progress', trainerDailyTasks.filter((t) => t.status !== 'completed').length],
+                    ['completed', 'Completed', trainerDailyTasks.filter((t) => t.status === 'completed').length],
+                  ].map(([key, label, count]) => (
+                    <button
+                      key={key}
+                      role="tab"
+                      aria-selected={taskFilter === key}
+                      onClick={() => setTaskFilter(key)}
+                    >
+                      {label} ({count})
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>Trainer:</span>
+                  <select
+                    className="inp"
+                    style={{ width: 'auto', padding: '6px 12px', fontSize: '13px', height: '36px' }}
+                    value={trainerFilter}
+                    onChange={(e) => setTrainerFilter(e.target.value)}
+                  >
+                    <option value="all">Every Trainer ({trainerDailyTasks.length})</option>
+                    {uniqueTrainers.map(name => (
+                      <option key={name} value={name}>
+                        {name} ({trainerDailyTasks.filter(t => t.trainer_name === name).length})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {filteredTasks.length > 0 ? (
+                <div>
+                  {filteredTasks.map((t) => {
+                    const isToday = t.deadline === todayStr;
+                    const isDone = t.status === 'completed';
+                    return (
+                      <div
+                        className={`trow ${isDone ? 'done' : ''}`}
+                        key={t.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '12px 14px',
+                          borderLeft: isDone ? '4px solid #10b981' : isToday ? '4px solid #6366f1' : '4px solid transparent',
+                          marginBottom: '8px',
+                        }}
+                      >
+                        <div className="tx" style={{ flex: 1, paddingRight: '14px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <b style={{ fontSize: '14px' }}>{t.title}</b>
+                            <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600 }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
+                            </span>
+                            {t.topic && (
+                              <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontWeight: 600 }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {t.topic}</span>
+                              </span>
+                            )}
+                            <span className="pill" style={{ background: t.student_name && t.student_name !== 'All Students' ? '#ecfdf5' : '#f1f5f9', color: t.student_name && t.student_name !== 'All Students' ? '#065f46' : '#475569', fontWeight: 500 }}>
+                              {t.student_name && t.student_name !== 'All Students' ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Student: {t.student_name}</span>) : (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Users size={12} /> All Students</span>)}
+                            </span>
+                            {t.is_self_planned ? (
+                              <span className="pill" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px' }}>
+                                Trainer Daily Plan
+                              </span>
+                            ) : (
+                              <span className="pill" style={{ background: '#fef3c7', color: '#92400e', fontSize: '11px' }}>
+                                Admin Assigned
+                              </span>
+                            )}
+                            {isToday && !isDone && (
+                              <span className="pill warn" style={{ fontSize: '11px' }}>
+                                Expected Today
+                              </span>
+                            )}
+                          </div>
+
+                          {t.description && (
+                            <p style={{ margin: '4px 0', color: 'var(--muted)', fontSize: '13px' }}>
+                              {t.description}
+                            </p>
+                          )}
+
+                          {t.remarks && (
+                            <p style={{ margin: '3px 0', fontSize: '12px', color: '#6b7280', fontStyle: 'italic' }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><FileText size={12} /> Trainer Note: {t.remarks}</span>
+                            </p>
+                          )}
+
+                          <div className="meta2" style={{ display: 'flex', gap: '14px', marginTop: '6px', flexWrap: 'wrap' }}>
+                            <span className="small muted">
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Calendar size={12} /> Expected Completion:</span> <b>{t.deadline}</b>
+                            </span>
+                            <span className="small muted">
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Added by:</span> {t.assigned_by}
+                            </span>
+                            {t.completed_on && (
+                              <span className="small muted">
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} /> Settled on:</span> <b>{t.completed_on}</b>
+                              </span>
+                            )}
+                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`}>
+                              {isDone ? 'Settled / Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <button
+                            className={`btn ${isDone ? 'ghost' : 'sm'}`}
+                            style={{ minWidth: '110px' }}
+                            onClick={() => handleToggleAdminTask(t.id, t.status)}
+                          >
+                            {isDone ? 'Reopen' : 'Settle Task'}
+                          </button>
+                          <button
+                            className="btn ghost sm"
+                            style={{ padding: '6px 10px', color: '#ef4444' }}
+                            title="Delete task"
+                            onClick={() => handleDeleteAdminTask(t.id)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="empty" style={{ padding: '20px' }}>
+                  No trainer tasks found for this filter.
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* ADMIN ASSIGN EXPECTED TASK MODAL */}
