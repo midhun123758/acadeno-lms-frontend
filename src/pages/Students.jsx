@@ -1,0 +1,1657 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Layout from '../components/Layout';
+import { Users, Search, FileText, ShieldCheck, CheckCheck, Clock, Ban, Trash2 } from 'lucide-react';
+
+import { fetchWithAuth, getCachedData } from '../api';
+import { useAuth } from '../context/AuthContext';
+
+export default function Students() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const cachedStudents = getCachedData('/api/students/');
+  const cachedStudentList = cachedStudents ? (Array.isArray(cachedStudents) ? cachedStudents : cachedStudents.results || []) : [];
+  const [students, setStudents] = useState(cachedStudentList);
+  const [trainers, setTrainers] = useState(() => {
+    const ct = getCachedData('/api/trainers/');
+    return ct ? (Array.isArray(ct) ? ct : ct.results || []) : [];
+  });
+  const [loading, setLoading] = useState(!cachedStudents);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('ALL');
+  const [selectedTrainerId, setSelectedTrainerId] = useState('ALL');
+  const [statusTabFilter, setStatusTabFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('name_asc');
+  const [selectedStudent, setSelectedStudent] = useState(null);
+
+  // New Student Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [courses, setCourses] = useState([]);
+  const [formData, setFormData] = useState({
+    name: '',
+    username: '',
+    email: '',
+    phone: '',
+    trainer_id: '',
+    course_id: '',
+    track: 'Full Stack Track',
+    resume_url: '',
+    resume_file: null,
+    linkedin_url: '',
+    github_url: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+
+  const isTrainer = user?.role === 'MENTOR' || user?.role === 'TRAINER';
+
+  const loadStudents = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const data = await fetchWithAuth('/api/students/');
+      const list = Array.isArray(data) ? data : (data.results || []);
+      setStudents(list);
+    } catch (err) {
+      setError(err.message || 'Failed to load students');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadTrainers = async () => {
+    try {
+      const data = await fetchWithAuth('/api/trainers/');
+      const list = Array.isArray(data) ? data : (data.results || []);
+      setTrainers(list);
+      if (isTrainer && user) {
+        const me = list.find(
+          (t) =>
+            (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+            (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+        );
+        const myCourseId = me?.domain_id || me?.course_id;
+        setFormData((prev) => ({
+          ...prev,
+          trainer_id: me?.id || prev.trainer_id,
+          course_id: myCourseId || prev.course_id,
+        }));
+      } else if (list.length > 0) {
+        setFormData((prev) => ({
+          ...prev,
+          trainer_id: prev.trainer_id || list[0].id,
+        }));
+      }
+    } catch {
+      // Non-critical if trainers list fails to load
+    }
+  };
+
+  const loadCourses = async () => {
+    try {
+      const data = await fetchWithAuth('/api/admin/courses/');
+      const list = Array.isArray(data) ? data : (data.results || []);
+      setCourses(list);
+      if (list.length > 0 && !formData.course_id) {
+        setFormData((prev) => ({ ...prev, course_id: list[0].id }));
+      }
+    } catch {
+      // Non-critical if courses fail to load for non-admin
+    }
+  };
+
+  useEffect(() => {
+    loadStudents();
+    loadTrainers();
+    loadCourses();
+  }, []);
+
+  const handleEnrollStudent = async (e) => {
+    e.preventDefault();
+    if (!formData.name.trim()) {
+      alert('Student name is required');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const payload = new FormData();
+      payload.append('name', formData.name.trim());
+      payload.append('username', formData.username.trim() || formData.name.trim().toLowerCase().replace(/\s+/g, '.'));
+      payload.append('email', formData.email.trim());
+      payload.append('phone', formData.phone.trim());
+      if (formData.trainer_id) payload.append('trainer_id', formData.trainer_id);
+      if (formData.course_id) payload.append('course', formData.course_id);
+      payload.append('track', formData.track.trim());
+      payload.append('resume_url', formData.resume_url.trim());
+      payload.append('linkedin_url', formData.linkedin_url.trim());
+      payload.append('github_url', formData.github_url.trim());
+      if (formData.resume_file) {
+        payload.append('resume_file', formData.resume_file);
+      }
+
+      await fetchWithAuth('/api/students/', {
+        method: 'POST',
+        body: payload,
+      });
+      if (isTrainer) {
+        alert('Student data submitted successfully! Institute Admin will verify and finalize enrollment.');
+      } else {
+        alert('Student enrolled and activated successfully!');
+      }
+      const myTrainerCourseId =
+        isTrainer && user
+          ? (
+              trainers.find(
+                (t) =>
+                  (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+                  (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+              )?.domain_id ||
+              trainers.find(
+                (t) =>
+                  (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+                  (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+              )?.course_id
+            )
+          : null;
+
+      setShowAddModal(false);
+      setFormData({
+        name: '',
+        username: '',
+        email: '',
+        phone: '',
+        trainer_id: isTrainer ? formData.trainer_id : trainers[0]?.id || '',
+        course_id: myTrainerCourseId || courses[0]?.id || '',
+        track: 'Full Stack Track',
+        resume_url: '',
+        resume_file: null,
+        linkedin_url: '',
+        github_url: '',
+      });
+      loadStudents();
+    } catch (err) {
+      alert(err.message || 'Failed to enroll student');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyStudent = async (studentId, action = 'approve') => {
+    const actionLabel = action === 'reject' ? 'reject this student enrollment' : 'verify and enroll this student';
+    if (!window.confirm(`Are you sure you want to ${actionLabel}?`)) return;
+    try {
+      const res = await fetchWithAuth(`/api/students/${studentId}/verify/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      alert(res.message || 'Action completed successfully.');
+      loadStudents();
+    } catch (err) {
+      alert(err.message || 'Failed to update student verification status');
+    }
+  };
+
+  const handleBlacklistStudent = async (studentId, studentName) => {
+    if (!window.confirm(`Close course for ${studentName || 'this student'}?`)) return;
+    try {
+      await fetchWithAuth(`/api/students/${studentId}/status/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'blacklisted' }),
+      });
+      loadStudents();
+    } catch (err) {
+      alert(err.message || 'Failed to blacklist student');
+    }
+  };
+
+  const handleRemoveStudent = async (studentId, studentName) => {
+    if (!window.confirm(`Permanently remove ${studentName || 'this student'} from the LMS?`)) return;
+    try {
+      await fetchWithAuth(`/api/students/${studentId}/`, {
+        method: 'DELETE',
+      });
+      loadStudents();
+    } catch (err) {
+      alert(err.message || 'Failed to remove student');
+    }
+  };
+
+  const selectedTrainerObj = trainers.find((t) => String(t.id) === String(selectedTrainerId));
+
+  // Filter students
+  const filteredStudents = students.filter((s) => {
+    const q = (search || '').trim().toLowerCase();
+    
+    // Comprehensive student name check across full_name, name, first_name + last_name, username
+    const combinedName = (
+      s.full_name ||
+      s.name ||
+      `${s.first_name || ''} ${s.last_name || ''}`.trim() ||
+      s.username ||
+      ''
+    ).toLowerCase();
+
+    const email = (s.email || '').toLowerCase();
+    const internId = (s.intern_id || '').toLowerCase();
+    const course = (s.course_name || s.domain_name || '').toLowerCase();
+    const trainer = (s.trainer_name || s.mentor_name || '').toLowerCase();
+    const batch = (s.batch_name || s.batch || '').toLowerCase();
+    const track = (s.track || '').toLowerCase();
+
+    const matchesSearch =
+      !q ||
+      combinedName.includes(q) ||
+      email.includes(q) ||
+      internId.includes(q) ||
+      course.includes(q) ||
+      trainer.includes(q) ||
+      batch.includes(q) ||
+      track.includes(q);
+
+    const matchesCourse =
+      courseFilter === 'ALL' ||
+      s.course_name === courseFilter ||
+      s.domain_name === courseFilter ||
+      String(s.course) === String(courseFilter);
+
+    const matchesTrainer =
+      selectedTrainerId === 'ALL' ||
+      !selectedTrainerId ||
+      String(s.trainer_id) === String(selectedTrainerId) ||
+      (s.trainer_name && selectedTrainerObj && s.trainer_name.toLowerCase() === (selectedTrainerObj.full_name || selectedTrainerObj.name || '').toLowerCase());
+
+    const matchesStatus =
+      statusTabFilter === 'ALL' ||
+      (statusTabFilter === 'active' && (s.status === 'active' || !s.status)) ||
+      (statusTabFilter === 'pending_verification' && s.status === 'pending_verification') ||
+      (statusTabFilter === 'completed' && s.status === 'completed') ||
+      (statusTabFilter === 'blacklisted' && s.status === 'blacklisted');
+
+    return matchesSearch && matchesCourse && matchesTrainer && matchesStatus;
+  });
+
+  // Sort students
+  const sortedStudents = [...filteredStudents].sort((a, b) => {
+    const nameA = (a.full_name || a.name || a.username || '').toLowerCase();
+    const nameB = (b.full_name || b.name || b.username || '').toLowerCase();
+    if (sortBy === 'name_asc') {
+      return nameA.localeCompare(nameB);
+    }
+    if (sortBy === 'name_desc') {
+      return nameB.localeCompare(nameA);
+    }
+    if (sortBy === 'att_desc') {
+      return (b.attendance?.percentage ?? 0) - (a.attendance?.percentage ?? 0);
+    }
+    if (sortBy === 'att_asc') {
+      return (a.attendance?.percentage ?? 0) - (b.attendance?.percentage ?? 0);
+    }
+    if (sortBy === 'id_asc') {
+      return (a.id || 0) - (b.id || 0);
+    }
+    if (sortBy === 'id_desc') {
+      return (b.id || 0) - (a.id || 0);
+    }
+    if (sortBy === 'recent') {
+      return new Date(b.joined_on || 0) - new Date(a.joined_on || 0);
+    }
+    return 0;
+  });
+
+  // Calculate metrics
+  const totalCount = students.length;
+  const pendingCount = students.filter((s) => s.status === 'pending_verification').length;
+  const activeCount = students.filter((s) => s.status === 'active' || !s.status).length;
+  const completedCount = students.filter((s) => s.status === 'completed').length;
+  const blacklistedCount = students.filter((s) => s.status === 'blacklisted').length;
+  const avgAttendance = totalCount > 0
+    ? Math.round(students.reduce((acc, s) => acc + (s.attendance?.percentage || 0), 0) / totalCount)
+    : 100;
+  const presentToday = students.filter((s) => s.attendance?.today_status === 'present').length;
+
+  const distinctCourses = Array.from(new Set(students.map((s) => s.course_name).filter(Boolean)));
+
+  const getHue = (id) => {
+    const hues = [262, 285, 310, 336, 215, 172];
+    return hues[(id || 0) % hues.length];
+  };
+
+  // Helper to count students per trainer
+  const getTrainerStudentCount = (trainer) => {
+    return students.filter(
+      (s) =>
+        String(s.trainer_id) === String(trainer.id) ||
+        (s.trainer_name && s.trainer_name.toLowerCase() === trainer.full_name.toLowerCase())
+    ).length;
+  };
+
+  return (
+    <Layout
+      title={isTrainer ? 'My Students' : 'Students Directory'}
+      subtitle={
+        isTrainer
+          ? 'Monitor and manage attendance for students assigned to you'
+          : 'Complete student directory with trainer assignment and attendance tracking'
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        {/* TOP STATS STRIP */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+          <div className="stat feat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
+            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+              {isTrainer ? 'Assigned Students' : 'Total Enrolled'}
+            </span>
+            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: 'var(--accent)', display: 'block', marginTop: 4 }}>
+              {loading ? '...' : totalCount}
+            </b>
+            <span className="small muted">Active enrolled students</span>
+          </div>
+
+          <div className="stat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
+            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+              Avg Attendance Rate
+            </span>
+            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: avgAttendance >= 80 ? 'var(--ok)' : 'var(--warn)', display: 'block', marginTop: 4 }}>
+              {loading ? '...' : `${avgAttendance}%`}
+            </b>
+            <span className="small muted">Across all sessions</span>
+          </div>
+
+          <div className="stat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
+            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+              Present Today
+            </span>
+            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: 'var(--ok)', display: 'block', marginTop: 4 }}>
+              {loading ? '...' : presentToday}
+            </b>
+            <span className="small muted">{totalCount - presentToday} absent or unmarked</span>
+          </div>
+
+          {pendingCount > 0 && (
+            <div
+              className="stat"
+              style={{
+                background: '#fffbeb',
+                padding: '20px 24px',
+                borderRadius: 16,
+                border: '1px solid #fcd34d',
+                cursor: 'pointer',
+              }}
+              onClick={() => setStatusTabFilter('pending_verification')}
+              title="Click to view students awaiting verification"
+            >
+              <span className="l" style={{ fontSize: 13, color: '#92400e', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Clock size={14} /> Pending Verification
+              </span>
+              <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: '#d97706', display: 'block', marginTop: 4 }}>
+                {loading ? '...' : pendingCount}
+              </b>
+              <span className="small" style={{ color: '#b45309', fontWeight: 500 }}>
+                {isTrainer ? 'Awaiting Admin Verification' : 'Awaiting Review & Approval'}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* TRAINER BOX OPTIONS STRIP */}
+        {!isTrainer && trainers.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Filter by Trainer Box:
+                </span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  Click a trainer to display their assigned students
+                </span>
+              </div>
+              {selectedTrainerId !== 'ALL' && (
+                <button
+                  onClick={() => setSelectedTrainerId('ALL')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  Clear Trainer Filter ✕
+                </button>
+              )}
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                gap: 14,
+              }}
+            >
+              {/* "ALL TRAINERS" BOX */}
+              <div
+                onClick={() => setSelectedTrainerId('ALL')}
+                style={{
+                  background: selectedTrainerId === 'ALL' ? 'var(--accent-soft)' : 'var(--surface)',
+                  border: selectedTrainerId === 'ALL' ? '2px solid var(--accent)' : '1px solid var(--line)',
+                  borderRadius: 14,
+                  padding: '14px 18px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                  boxShadow: selectedTrainerId === 'ALL' ? '0 4px 16px rgba(124, 77, 214, 0.15)' : 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 14,
+                }}
+              >
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 12,
+                    background: selectedTrainerId === 'ALL' ? 'var(--accent)' : 'var(--surface-2)',
+                    color: selectedTrainerId === 'ALL' ? '#fff' : 'var(--muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 700,
+                    fontSize: 16,
+                  }}
+                >
+                  <Users size={16} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <b style={{ fontSize: 14, color: selectedTrainerId === 'ALL' ? 'var(--accent-2)' : 'var(--ink)' }}>
+                      All Trainers
+                    </b>
+                    {selectedTrainerId === 'ALL' && (
+                      <span style={{ fontSize: 11, background: 'var(--accent)', color: '#fff', padding: '2px 6px', borderRadius: 6, fontWeight: 600 }}>
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                    {totalCount} Total Students
+                  </div>
+                </div>
+              </div>
+
+              {/* INDIVIDUAL TRAINER BOXES */}
+              {trainers.map((t) => {
+                const isSelected = String(selectedTrainerId) === String(t.id);
+                const count = getTrainerStudentCount(t);
+                const hue = getHue(t.id);
+
+                return (
+                  <div
+                    key={t.id}
+                    onClick={() => setSelectedTrainerId(isSelected ? 'ALL' : t.id)}
+                    style={{
+                      background: isSelected ? 'var(--accent-soft)' : 'var(--surface)',
+                      border: isSelected ? '2px solid var(--accent)' : '1px solid var(--line)',
+                      borderRadius: 14,
+                      padding: '14px 18px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      boxShadow: isSelected ? '0 4px 16px rgba(124, 77, 214, 0.18)' : 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 14,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 12,
+                        background: `hsl(${hue}, 80%, 90%)`,
+                        color: `hsl(${hue}, 70%, 35%)`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 700,
+                        fontSize: 15,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {t.initials || t.full_name?.substring(0, 2).toUpperCase() || 'TR'}
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <b
+                          style={{
+                            fontSize: 14,
+                            color: isSelected ? 'var(--accent-2)' : 'var(--ink)',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {t.full_name}
+                        </b>
+                        {isSelected && (
+                          <span style={{ fontSize: 11, background: 'var(--accent)', color: '#fff', padding: '2px 6px', borderRadius: 6, fontWeight: 600 }}>
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: 'var(--muted)',
+                          marginTop: 2,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {t.domain_name || 'General Domain'}
+                      </div>
+                      <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            padding: '1px 8px',
+                            borderRadius: 10,
+                            background: count > 0 ? 'var(--ok-bg)' : 'var(--surface-2)',
+                            color: count > 0 ? 'var(--ok)' : 'var(--muted)',
+                          }}
+                        >
+                          {count} {count === 1 ? 'Student' : 'Students'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* CONTROLS HEADER (SEARCH + FILTER + SORT) */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 16,
+            background: 'var(--surface)',
+            padding: '16px 20px',
+            borderRadius: 14,
+            border: '1px solid var(--line)',
+          }}
+        >
+          <div style={{ display: 'flex', gap: 12, flex: 1, minWidth: 260, flexWrap: 'wrap', alignItems: 'center' }}>
+            {/* SEARCH INPUT */}
+            <div style={{ position: 'relative', flex: 1, minWidth: 240, display: 'flex', alignItems: 'center' }}>
+              <span
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  fontSize: 14,
+                  color: 'var(--muted)',
+                  pointerEvents: 'none',
+                }}
+              >
+                <Search size={14} />
+              </span>
+              <input
+                type="text"
+                placeholder="Search by student name, ID, course..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 36px 10px 36px',
+                  borderRadius: 10,
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--ink)',
+                  fontSize: 14,
+                  outline: 'none',
+                  transition: 'border-color 0.2s',
+                }}
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  title="Clear search"
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--muted)',
+                    cursor: 'pointer',
+                    fontSize: 14,
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* COURSE FILTER DROPDOWN */}
+            <select
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+              style={{
+                padding: '10px 14px',
+                borderRadius: 10,
+                border: '1px solid var(--line)',
+                background: 'var(--surface-2)',
+                outline: 'none',
+              }}
+            >
+              <option value="ALL">All Courses</option>
+              {distinctCourses.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+
+            {/* SORT BY DROPDOWN */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)' }}>Sort by:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                  fontWeight: 500,
+                  color: 'var(--ink)',
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="name_asc">Name (A → Z)</option>
+                <option value="name_desc">Name (Z → A)</option>
+                <option value="att_desc">Attendance (High → Low)</option>
+                <option value="att_asc">Attendance (Low → High)</option>
+                <option value="id_asc">Student ID (Low → High)</option>
+                <option value="id_desc">Student ID (High → Low)</option>
+                <option value="recent">Recently Joined</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setShowAddModal(true)}
+            style={{
+              background: 'var(--accent)',
+              color: '#fff',
+              padding: '10px 20px',
+              borderRadius: 10,
+              border: 'none',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              cursor: 'pointer',
+            }}
+          >
+            <span style={{ fontSize: 18, lineHeight: 1 }}>+</span>
+            <span>{isTrainer ? 'Add / Enroll Student' : 'Enroll Student'}</span>
+          </button>
+        </div>
+
+        {/* STATUS FILTER PILLS & PENDING QUEUE */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`btn sm ${statusTabFilter === 'ALL' ? '' : 'ghost'}`}
+              onClick={() => setStatusTabFilter('ALL')}
+              style={{ padding: '6px 14px', fontSize: 13, fontWeight: 600 }}
+            >
+              All Students ({students.length})
+            </button>
+            <button
+              type="button"
+              className={`btn sm ${statusTabFilter === 'active' ? '' : 'ghost'}`}
+              onClick={() => setStatusTabFilter('active')}
+              style={{ padding: '6px 14px', fontSize: 13, fontWeight: 600 }}
+            >
+              Active ({activeCount})
+            </button>
+            <button
+              type="button"
+              className={`btn sm ${statusTabFilter === 'pending_verification' ? '' : 'ghost'}`}
+              onClick={() => setStatusTabFilter('pending_verification')}
+              style={{
+                padding: '6px 14px',
+                fontSize: 13,
+                fontWeight: 600,
+                background: statusTabFilter === 'pending_verification' ? '#d97706' : 'transparent',
+                color: statusTabFilter === 'pending_verification' ? '#fff' : (pendingCount > 0 ? '#b45309' : 'inherit'),
+                borderColor: statusTabFilter === 'pending_verification' ? '#d97706' : (pendingCount > 0 ? '#fcd34d' : 'var(--line)'),
+              }}
+            >
+              Pending Verification ({pendingCount})
+            </button>
+            <button
+              type="button"
+              className={`btn sm ${statusTabFilter === 'completed' ? '' : 'ghost'}`}
+              onClick={() => setStatusTabFilter('completed')}
+              style={{ padding: '6px 14px', fontSize: 13, fontWeight: 600 }}
+            >
+              Completed ({completedCount})
+            </button>
+            <button
+              type="button"
+              className={`btn sm ${statusTabFilter === 'blacklisted' ? '' : 'ghost'}`}
+              onClick={() => setStatusTabFilter('blacklisted')}
+              style={{
+                padding: '6px 14px',
+                fontSize: 13,
+                fontWeight: 600,
+                background: statusTabFilter === 'blacklisted' ? '#1f2937' : 'transparent',
+                color: statusTabFilter === 'blacklisted' ? '#fff' : (blacklistedCount > 0 ? '#991b1b' : 'inherit'),
+                borderColor: statusTabFilter === 'blacklisted' ? '#1f2937' : (blacklistedCount > 0 ? '#fecaca' : 'var(--line)'),
+              }}
+            >
+              Closed Course ({blacklistedCount})
+            </button>
+          </div>
+
+          {!isTrainer && pendingCount > 0 && statusTabFilter !== 'pending_verification' && (
+            <button
+              type="button"
+              className="btn sm"
+              style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fcd34d', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              onClick={() => setStatusTabFilter('pending_verification')}
+            >
+              <ShieldCheck size={14} /> Review {pendingCount} Pending Student(s) →
+            </button>
+          )}
+        </div>
+
+        {/* PENDING VERIFICATION INFO BANNER FOR ADMIN */}
+        {!isTrainer && pendingCount > 0 && (
+          <div
+            style={{
+              padding: '14px 18px',
+              background: '#fffbeb',
+              borderRadius: 12,
+              border: '1px solid #fcd34d',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+              color: '#92400e',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <ShieldCheck size={20} style={{ color: '#d97706', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 700 }}>
+                  {pendingCount} Student Enrollment(s) Awaiting Admin Verification
+                </div>
+                <div style={{ fontSize: 12, color: '#b45309', marginTop: 2 }}>
+                  Students created or enrolled by trainers are queued here. Verify their profile data and click "Verify & Enroll" to activate them.
+                </div>
+              </div>
+            </div>
+            {statusTabFilter !== 'pending_verification' && (
+              <button
+                type="button"
+                className="btn sm"
+                style={{ background: '#d97706', color: '#fff', border: 'none', fontWeight: 600 }}
+                onClick={() => setStatusTabFilter('pending_verification')}
+              >
+                Filter Pending Queue
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* ACTIVE FILTER NOTICE STRIP */}
+        {selectedTrainerId !== 'ALL' && selectedTrainerObj && (
+          <div
+            style={{
+              padding: '10px 16px',
+              background: 'var(--accent-soft)',
+              borderRadius: 10,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: 13,
+              color: 'var(--accent-2)',
+              fontWeight: 500,
+            }}
+          >
+            <span>
+              Filtered: Showing <b>{sortedStudents.length} students</b> assigned to Trainer{' '}
+              <b>{selectedTrainerObj.full_name}</b> ({selectedTrainerObj.domain_name || 'General'})
+            </span>
+            <button
+              onClick={() => setSelectedTrainerId('ALL')}
+              style={{
+                background: '#fff',
+                border: '1px solid var(--line)',
+                color: 'var(--accent-2)',
+                padding: '4px 10px',
+                borderRadius: 6,
+                fontWeight: 600,
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
+              Show All Students
+            </button>
+          </div>
+        )}
+
+        {/* ERROR STATE */}
+        {error && (
+          <div style={{ padding: 16, background: 'var(--bad-bg)', color: 'var(--bad)', borderRadius: 12, fontWeight: 500 }}>
+            {error}
+          </div>
+        )}
+
+        {/* LOADING STATE */}
+        {loading && (
+          <div style={{ padding: 48, textAlign: 'center', color: 'var(--muted)' }}>
+            Loading students directory...
+          </div>
+        )}
+
+        {/* STUDENTS TABLE */}
+        {!loading && sortedStudents.length === 0 && (
+          <div
+            style={{
+              padding: 48,
+              textAlign: 'center',
+              background: 'var(--surface)',
+              borderRadius: 16,
+              border: '1px solid var(--line)',
+              color: 'var(--muted)',
+            }}
+          >
+            <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+              No students found
+            </p>
+            <p style={{ fontSize: 13 }}>
+              {selectedTrainerId !== 'ALL'
+                ? `No students are currently assigned to this trainer.`
+                : 'No students matching your search criteria.'}
+            </p>
+            {(selectedTrainerId !== 'ALL' || search || courseFilter !== 'ALL') && (
+              <button
+                onClick={() => {
+                  setSelectedTrainerId('ALL');
+                  setSearch('');
+                  setCourseFilter('ALL');
+                }}
+                style={{
+                  marginTop: 14,
+                  padding: '8px 16px',
+                  background: 'var(--accent)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 8,
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
+                Reset All Filters
+              </button>
+            )}
+          </div>
+        )}
+
+        {!loading && sortedStudents.length > 0 && (
+          <div
+            style={{
+              background: 'var(--surface)',
+              borderRadius: 16,
+              border: '1px solid var(--line)',
+              overflow: 'hidden',
+            }}
+          >
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)' }}>
+                  <th
+                    style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13, cursor: 'pointer' }}
+                    onClick={() => setSortBy(sortBy === 'name_asc' ? 'name_desc' : 'name_asc')}
+                    title="Click to sort by Name"
+                  >
+                    STUDENT {sortBy === 'name_asc' ? '↑' : sortBy === 'name_desc' ? '↓' : ''}
+                  </th>
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>COURSE & TRACK</th>
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>STATUS</th>
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>TRAINER</th>
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>RESUME</th>
+
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>TODAY</th>
+                  <th
+                    style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13, cursor: 'pointer' }}
+                    onClick={() => setSortBy(sortBy === 'att_desc' ? 'att_asc' : 'att_desc')}
+                    title="Click to sort by Attendance Rate"
+                  >
+                    ATTENDANCE {sortBy === 'att_desc' ? '↓' : sortBy === 'att_asc' ? '↑' : ''}
+                  </th>
+                  <th style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13, textAlign: 'right' }}>ACTION</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sortedStudents.map((s) => {
+                  const hue = getHue(s.id);
+                  const att = s.attendance || {};
+                  const pct = att.percentage !== undefined ? att.percentage : 100;
+                  const today = att.today_status || 'unmarked';
+
+                  return (
+                    <tr
+                      key={s.id}
+                      style={{
+                        borderBottom: '1px solid var(--line)',
+                        transition: 'background 0.2s',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => navigate(`/students/${s.id}`)}
+                    >
+                      {/* STUDENT INFO */}
+                      <td style={{ padding: '16px 20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          {s.photo_url ? (
+                            <img
+                              src={s.photo_url}
+                              alt={s.full_name}
+                              style={{
+                                width: 44,
+                                height: 44,
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                border: '2px solid var(--surface-2)',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
+                              }}
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                                e.target.nextSibling.style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            style={{
+                              display: s.photo_url ? 'none' : 'flex',
+                              width: 44,
+                              height: 44,
+                              borderRadius: '50%',
+                              background: `hsl(${hue}, 80%, 90%)`,
+                              color: `hsl(${hue}, 70%, 35%)`,
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: 14,
+                            }}
+                          >
+                            {s.initials || 'ST'}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{s.full_name}</div>
+                            <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                              {s.intern_id} · {s.email || 'No email'}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* COURSE & TRACK */}
+                      <td style={{ padding: '16px 20px' }}>
+                        <div style={{ fontWeight: 500, color: 'var(--ink)' }}>{s.course_name || 'General'}</div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.track || 'Full Stack'}</div>
+                      </td>
+
+                      {/* COURSE STATUS BADGE */}
+                      <td style={{ padding: '16px 20px' }}>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '3px 10px',
+                            borderRadius: 12,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            textTransform: 'capitalize',
+                            background:
+                              s.status === 'pending_verification'
+                                ? '#fffbeb'
+                                : s.status === 'blacklisted'
+                                ? '#1f2937'
+                                : s.status === 'completed'
+                                ? '#dcfce7'
+                                : s.status === 'dropped'
+                                ? '#fee2e2'
+                                : 'var(--accent-soft)',
+                            color:
+                              s.status === 'pending_verification'
+                                ? '#b45309'
+                                : s.status === 'blacklisted'
+                                ? '#ffffff'
+                                : s.status === 'completed'
+                                ? '#15803d'
+                                : s.status === 'dropped'
+                                ? '#b91c1c'
+                                : 'var(--accent-2)',
+                            border: s.status === 'pending_verification' ? '1px solid #fcd34d' : 'none',
+                          }}
+                        >
+                          ● {s.status === 'pending_verification' ? 'Pending Review' : s.status === 'blacklisted' ? 'Closed Course' : (s.status === 'active' ? 'In Progress' : (s.status || 'In Progress'))}
+                        </span>
+                      </td>
+
+                      {/* TRAINER */}
+
+                      <td style={{ padding: '16px 20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span style={{ fontWeight: 600, color: 'var(--accent)' }}>{s.trainer_name || 'Unassigned'}</span>
+                        </div>
+                      </td>
+
+                      {/* RESUME */}
+                      <td style={{ padding: '16px 20px' }}>
+                        {s.resume_url || s.resume ? (
+                          <a
+                            href={s.resume_url || s.resume}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              background: 'var(--surface-2)',
+                              color: 'var(--accent)',
+                              fontSize: 12,
+                              fontWeight: 600,
+                              textDecoration: 'none',
+                              border: '1px solid var(--line)',
+                            }}
+                          >
+                            CV
+                          </a>
+                        ) : (
+                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>—</span>
+                        )}
+                      </td>
+
+                      {/* TODAY'S STATUS */}
+                      <td style={{ padding: '16px 20px' }}>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '4px 10px',
+                            borderRadius: 20,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            textTransform: 'capitalize',
+                            background:
+                              today === 'present'
+                                ? 'var(--ok-bg)'
+                                : today === 'late'
+                                ? 'var(--warn-bg)'
+                                : today === 'absent'
+                                ? 'var(--bad-bg)'
+                                : 'var(--surface-2)',
+                            color:
+                              today === 'present'
+                                ? 'var(--ok)'
+                                : today === 'late'
+                                ? 'var(--warn)'
+                                : today === 'absent'
+                                ? 'var(--bad)'
+                                : 'var(--muted)',
+                          }}
+                        >
+                          {today}
+                        </span>
+                      </td>
+
+                      {/* ATTENDANCE PROGRESS */}
+                      <td style={{ padding: '16px 20px' }}>
+                        <div style={{ minWidth: 120 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                            <span style={{ fontWeight: 600, color: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }}>
+                              {pct}%
+                            </span>
+                            <span style={{ color: 'var(--muted)' }}>
+                              {att.present_count || 0}/{att.total_sessions || 0}
+                            </span>
+                          </div>
+                          <div style={{ width: '100%', height: 6, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
+                            <div
+                              style={{
+                                width: `${Math.min(pct, 100)}%`,
+                                height: '100%',
+                                background: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)',
+                                borderRadius: 3,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* ACTION */}
+                      <td style={{ padding: '16px 20px', textAlign: 'right' }}>
+                        {!isTrainer && s.status === 'pending_verification' ? (
+                          <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }} onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className="btn sm"
+                              style={{ background: '#10b981', color: '#fff', border: 'none', fontWeight: 600, padding: '6px 12px' }}
+                              onClick={() => handleVerifyStudent(s.id, 'approve')}
+                              title="Verify student and activate enrollment"
+                            >
+                              Verify & Enroll
+                            </button>
+                            <button
+                              type="button"
+                              className="btn sm ghost"
+                              style={{ color: '#ef4444', padding: '6px 10px' }}
+                              onClick={() => handleVerifyStudent(s.id, 'reject')}
+                              title="Reject student enrollment"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        ) : isTrainer && s.status === 'pending_verification' ? (
+                          <span style={{ fontSize: 12, color: '#b45309', fontWeight: 600 }}>
+                            Awaiting Admin Review
+                          </span>
+                        ) : (
+                          <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
+                            <button
+                              onClick={() => navigate(`/students/${s.id}`)}
+                              style={{
+                                background: 'var(--accent)',
+                                border: 'none',
+                                padding: '7px 14px',
+                                borderRadius: 8,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color: '#fff',
+                                boxShadow: '0 2px 6px rgba(124, 77, 214, 0.2)',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Profile →
+                            </button>
+                            {!isTrainer && (
+                              <button
+                                type="button"
+                                className="btn sm ghost"
+                                onClick={() => handleRemoveStudent(s.id, s.full_name || s.name)}
+                                title="Remove student"
+                                style={{
+                                  padding: '6px 8px',
+                                  color: '#dc2626',
+                                  borderColor: '#fecaca',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* STUDENT DETAILS MODAL */}
+        {selectedStudent && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: 'rgba(31, 26, 51, 0.45)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 1000,
+              backdropFilter: 'blur(3px)',
+              padding: 20,
+            }}
+            onClick={() => setSelectedStudent(null)}
+          >
+            <div
+              style={{
+                background: '#fff',
+                borderRadius: 20,
+                width: '100%',
+                maxWidth: 600,
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                boxShadow: 'var(--shadow)',
+                padding: 28,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* MODAL HEADER */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
+                <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                  <div
+                    style={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: '50%',
+                      background: `hsl(${getHue(selectedStudent.id)}, 80%, 90%)`,
+                      color: `hsl(${getHue(selectedStudent.id)}, 70%, 35%)`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 700,
+                      fontSize: 18,
+                    }}
+                  >
+                    {selectedStudent.initials || 'ST'}
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: 20, color: 'var(--ink)' }}>{selectedStudent.full_name}</h2>
+                    <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+                      {selectedStudent.intern_id} · Joined {selectedStudent.joined_on || 'Recently'}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setSelectedStudent(null)}
+                  style={{
+                    background: 'var(--surface-2)',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: 32,
+                    height: 32,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color: 'var(--muted)',
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* DETAILS GRID */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 12,
+                  padding: 16,
+                  background: 'var(--surface-2)',
+                  borderRadius: 14,
+                  marginBottom: 24,
+                  fontSize: 13,
+                }}
+              >
+                <div>
+                  <span style={{ color: 'var(--muted)', display: 'block' }}>Email</span>
+                  <b>{selectedStudent.email || '—'}</b>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--muted)', display: 'block' }}>Phone</span>
+                  <b>{selectedStudent.phone || '—'}</b>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--muted)', display: 'block' }}>Course</span>
+                  <b>{selectedStudent.course_name || '—'}</b>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--muted)', display: 'block' }}>Track</span>
+                  <b>{selectedStudent.track || '—'}</b>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--muted)', display: 'block' }}>Assigned Trainer</span>
+                  <b style={{ color: 'var(--accent)' }}>{selectedStudent.trainer_name || 'Unassigned'}</b>
+                </div>
+              </div>
+
+              {/* ATTENDANCE SUMMARY CARDS */}
+              <h3 style={{ fontSize: 16, marginBottom: 12, color: 'var(--ink)' }}>Attendance Metrics</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginBottom: 24 }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 10px', borderRadius: 10, textAlign: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--muted)', display: 'block' }}>RATE</span>
+                  <b style={{ fontSize: 18, color: 'var(--accent)' }}>
+                    {selectedStudent.attendance?.percentage || 0}%
+                  </b>
+                </div>
+                <div style={{ background: 'var(--ok-bg)', padding: '12px 10px', borderRadius: 10, textAlign: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--ok)', display: 'block' }}>PRESENT</span>
+                  <b style={{ fontSize: 18, color: 'var(--ok)' }}>
+                    {selectedStudent.attendance?.present_count || 0}
+                  </b>
+                </div>
+                <div style={{ background: 'var(--warn-bg)', padding: '12px 10px', borderRadius: 10, textAlign: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--warn)', display: 'block' }}>LATE</span>
+                  <b style={{ fontSize: 18, color: 'var(--warn)' }}>
+                    {selectedStudent.attendance?.late_count || 0}
+                  </b>
+                </div>
+                <div style={{ background: 'var(--bad-bg)', padding: '12px 10px', borderRadius: 10, textAlign: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--bad)', display: 'block' }}>ABSENT</span>
+                  <b style={{ fontSize: 18, color: 'var(--bad)' }}>
+                    {selectedStudent.attendance?.absent_count || 0}
+                  </b>
+                </div>
+              </div>
+
+              {/* RECENT ATTENDANCE HISTORY */}
+              <h3 style={{ fontSize: 16, marginBottom: 12, color: 'var(--ink)' }}>Recent Attendance Sessions</h3>
+              {(!selectedStudent.attendance?.recent || selectedStudent.attendance.recent.length === 0) ? (
+                <div style={{ padding: 16, textAlign: 'center', color: 'var(--muted)', background: 'var(--surface-2)', borderRadius: 10 }}>
+                  No attendance records logged yet.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {selectedStudent.attendance.recent.map((rec) => (
+                    <div
+                      key={rec.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '10px 14px',
+                        background: 'var(--surface-2)',
+                        borderRadius: 10,
+                        fontSize: 13,
+                      }}
+                    >
+                      <div>
+                        <b>{rec.date}</b>
+                        {rec.note && <span style={{ marginLeft: 8, color: 'var(--muted)' }}>({rec.note})</span>}
+                      </div>
+                      <span
+                        style={{
+                          textTransform: 'capitalize',
+                          fontWeight: 600,
+                          padding: '2px 8px',
+                          borderRadius: 6,
+                          fontSize: 11,
+                          background:
+                            rec.status === 'present'
+                              ? 'var(--ok-bg)'
+                              : rec.status === 'late'
+                              ? 'var(--warn-bg)'
+                              : 'var(--bad-bg)',
+                          color:
+                            rec.status === 'present'
+                              ? 'var(--ok)'
+                              : rec.status === 'late'
+                              ? 'var(--warn)'
+                              : 'var(--bad)',
+                        }}
+                      >
+                        {rec.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ENROLL STUDENT MODAL */}
+        {showAddModal && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: 'rgba(31, 26, 51, 0.45)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 1000,
+              backdropFilter: 'blur(3px)',
+              padding: 20,
+            }}
+            onClick={() => setShowAddModal(false)}
+          >
+            <div
+              style={{
+                background: '#fff',
+                borderRadius: 20,
+                width: '100%',
+                maxWidth: 520,
+                padding: 28,
+                boxShadow: 'var(--shadow)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 style={{ fontSize: 20, marginBottom: 8 }}>{isTrainer ? 'Submit Student for Enrollment' : 'Enroll New Student'}</h2>
+              {isTrainer && (
+                <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', padding: '10px 14px', borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
+                  <b>Trainer Notice:</b> Student submissions will be queued for Institute Admin verification before final enrollment and activation.
+                </div>
+              )}
+              <form onSubmit={handleEnrollStudent} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. John Doe"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      Username
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. john.doe"
+                      value={formData.username}
+                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      Phone
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="+91 98765 43210"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="john@example.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                  />
+                </div>
+
+                {!isTrainer && trainers.length > 0 && (
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      Assigned Trainer
+                    </label>
+                    <select
+                      value={formData.trainer_id}
+                      onChange={(e) => setFormData({ ...formData, trainer_id: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)', background: '#fff' }}
+                    >
+                      {trainers.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.full_name || t.name} {t.domain_name ? `(${t.domain_name})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      Course / Domain
+                    </label>
+                    <select
+                      value={formData.course_id}
+                      onChange={(e) => setFormData({ ...formData, course_id: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)', background: '#fff' }}
+                    >
+                      {courses.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      Track
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.track}
+                      onChange={(e) => setFormData({ ...formData, track: e.target.value })}
+                      placeholder="e.g. React & Node"
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                    Upload Resume (PDF, DOC, DOCX)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={(e) => setFormData({ ...formData, resume_file: e.target.files?.[0] || null })}
+                    style={{
+                      width: '100%',
+                      padding: '8px 12px',
+                      borderRadius: 8,
+                      border: '1px dashed var(--accent)',
+                      background: 'var(--surface-2)',
+                      fontSize: 13,
+                      cursor: 'pointer',
+                    }}
+                  />
+                  {formData.resume_file && (
+                    <span style={{ fontSize: 11, color: 'var(--ok)', fontWeight: 600, marginTop: 4, display: 'block' }}>
+                      Selected: {formData.resume_file.name}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                    Resume URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://drive.google.com/... (optional if file uploaded)"
+                    value={formData.resume_url}
+                    onChange={(e) => setFormData({ ...formData, resume_url: e.target.value })}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      LinkedIn Profile Link
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://linkedin.com/in/username"
+                      value={formData.linkedin_url}
+                      onChange={(e) => setFormData({ ...formData, linkedin_url: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
+                      GitHub Profile Link
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://github.com/username"
+                      value={formData.github_url}
+                      onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 12 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddModal(false)}
+                    style={{ padding: '10px 18px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface-2)' }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    style={{ padding: '10px 22px', borderRadius: 8, border: 'none', background: 'var(--accent)', color: '#fff', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer' }}
+                  >
+                    {submitting ? 'Submitting...' : isTrainer ? 'Submit for Admin Verification' : 'Enroll Student'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}

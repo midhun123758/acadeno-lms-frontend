@@ -1,0 +1,428 @@
+import React, { useEffect, useState } from 'react';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import Layout from '../components/Layout';
+import { Trash2 } from 'lucide-react';
+
+import { fetchWithAuth } from '../api';
+import { useAuth } from '../context/AuthContext';
+
+export default function Syllabus() {
+  const { user } = useAuth();
+  const isTrainer = (user?.role || '').toLowerCase() === 'trainer' || (user?.role || '').toLowerCase() === 'mentor';
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const [courses, setCourses] = useState([]);
+  const [selectedCourseId, setSelectedCourseId] = useState(searchParams.get('domain') || '');
+  const [selectedDuration, setSelectedDuration] = useState(searchParams.get('duration') || '6');
+  const [modules, setModules] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modulesLoading, setModulesLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [draggedIdx, setDraggedIdx] = useState(null);
+
+  // Add Module Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newModule, setNewModule] = useState({
+    title: '',
+    weeks: 4,
+    order: 1,
+    topicsText: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+
+  // 1. Fetch courses list
+  useEffect(() => {
+    setLoading(true);
+    fetchWithAuth('/api/admin/courses/')
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data.results || []);
+        setCourses(list);
+        if (list.length > 0) {
+          const paramDomain = searchParams.get('domain');
+          const matched = list.find((c) => String(c.id) === String(paramDomain));
+          setSelectedCourseId(matched ? String(matched.id) : String(list[0].id));
+        }
+      })
+      .catch((err) => setError(err.message || 'Failed to load courses'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // 2. Fetch modules when selected course or duration changes
+  const loadModules = (courseId, duration) => {
+    if (!courseId) return;
+    setModulesLoading(true);
+    fetchWithAuth(`/api/admin/syllabus/?domain=${courseId}&duration=${duration}`)
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data.results || []);
+        setModules(list);
+      })
+      .catch((err) => setError(err.message || 'Failed to load syllabus modules'))
+      .finally(() => setModulesLoading(false));
+  };
+
+  useEffect(() => {
+    if (selectedCourseId) {
+      loadModules(selectedCourseId, selectedDuration);
+      setSearchParams({ domain: selectedCourseId, duration: selectedDuration });
+    }
+  }, [selectedCourseId, selectedDuration]);
+
+  // 3. Toggle module completion
+  const handleToggleModule = async (moduleId) => {
+    try {
+      await fetchWithAuth(`/api/admin/syllabus/${moduleId}/toggle/`, {
+        method: 'POST',
+      });
+      loadModules(selectedCourseId, selectedDuration);
+    } catch (err) {
+      alert(err.message || 'Failed to update module status');
+    }
+  };
+
+  // Delete module from master curriculum
+  const handleDeleteModule = async (moduleId, title) => {
+    if (!window.confirm(`Delete module "${title}" from master course syllabus?`)) return;
+    try {
+      await fetchWithAuth(`/api/admin/syllabus/${moduleId}/`, {
+        method: 'DELETE',
+      });
+      loadModules(selectedCourseId, selectedDuration);
+    } catch (err) {
+      alert(err.message || 'Failed to delete module');
+    }
+  };
+
+  // Drag and drop for master syllabus
+  const handleDragStart = (e, index) => {
+    setDraggedIdx(index);
+    e.dataTransfer.setData('text/plain', index);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e, targetIdx) => {
+    e.preventDefault();
+    if (draggedIdx === null || draggedIdx === targetIdx) return;
+
+    const reordered = [...modules];
+    const [moved] = reordered.splice(draggedIdx, 1);
+    reordered.splice(targetIdx, 0, moved);
+
+    setModules(reordered);
+    setDraggedIdx(null);
+
+    // Save sort_order for each module
+    try {
+      await Promise.all(
+        reordered.map((m, idx) =>
+          fetchWithAuth(`/api/admin/syllabus/${m.id}/`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order: idx + 1 }),
+          })
+        )
+      );
+    } catch (err) {
+      console.error('Failed to save master reorder:', err);
+    }
+  };
+
+
+  // 4. Add new module
+  const handleAddModule = async (e) => {
+    e.preventDefault();
+    if (!newModule.title.trim()) {
+      alert('Module title is required');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await fetchWithAuth('/api/admin/syllabus/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          domain: parseInt(selectedCourseId),
+          course_id: parseInt(selectedCourseId),
+          duration_months: parseInt(selectedDuration),
+          title: newModule.title.trim(),
+          weeks: parseInt(newModule.weeks) || 4,
+          order: parseInt(newModule.order) || (modules.length + 1),
+          topics: newModule.topicsText
+            ? newModule.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
+            : [],
+        }),
+      });
+      alert('Module added to syllabus!');
+      setShowAddModal(false);
+      setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '' });
+      loadModules(selectedCourseId, selectedDuration);
+    } catch (err) {
+      alert(err.message || 'Failed to add module');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const currentCourse = courses.find((c) => String(c.id) === String(selectedCourseId));
+  const completedCount = modules.filter((m) => m.is_done).length;
+  const progressPercent = modules.length > 0 ? Math.round((completedCount / modules.length) * 100) : 0;
+
+  return (
+    <Layout activeTab="syllabus">
+      {/* Top Banner */}
+      <section className="banner" style={{ marginBottom: '24px' }}>
+        <div className="txt">
+          <div className="date">Curriculum & Course Tracks</div>
+          <h1>Course Syllabus & Modules</h1>
+          <p>Explore, customize, and track syllabus completion progress across all course offerings.</p>
+        </div>
+      </section>
+
+      {/* Course Selection & Overview */}
+      <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
+                SELECT COURSE
+              </label>
+              <select
+                className="inp"
+                style={{ minWidth: '220px', fontWeight: 600 }}
+                value={selectedCourseId}
+                onChange={(e) => setSelectedCourseId(e.target.value)}
+              >
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.category || 'Development'})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
+                TRACK DURATION
+              </label>
+              <div className="tabs" style={{ margin: 0 }}>
+                {['6', '3'].map((m) => (
+                  <button
+                    key={m}
+                    role="tab"
+                    aria-selected={selectedDuration === m}
+                    onClick={() => setSelectedDuration(m)}
+                  >
+                    {m} Months Track
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <button className="btn sm" onClick={() => setShowAddModal(true)}>
+            + Add Syllabus Module
+          </button>
+        </div>
+
+        {/* Course Summary Stats */}
+        {currentCourse && (
+          <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <b style={{ fontSize: '16px' }}>{currentCourse.name}</b>
+                <span className="pill" style={{ marginLeft: '10px' }}>{selectedDuration} Months Track</span>
+              </div>
+              <span className="small muted">
+                <b>{modules.length}</b> Master Modules ({modules.reduce((sum, m) => sum + (Number(m.weeks) || 0), 0)} Total Weeks)
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modules List */}
+      <section className="card" style={{ padding: '20px' }}>
+        <div className="cardhead" style={{ marginBottom: '16px' }}>
+          <h2>Modules ({modules.length})</h2>
+          <span className="pill" style={{ background: 'var(--surface-2)', color: 'var(--muted)' }}>
+            Master Course Curriculum
+          </span>
+        </div>
+
+        {modulesLoading ? (
+          <div style={{ padding: '30px', textAlign: 'center', color: 'var(--muted)' }}>
+            Loading syllabus modules...
+          </div>
+        ) : modules.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {modules.map((m, idx) => {
+              const topics = Array.isArray(m.topics) ? m.topics : [];
+              return (
+                <div
+                  key={m.id}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, idx)}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, idx)}
+                  className="trow"
+                  style={{
+                    padding: '16px 18px',
+                    borderLeft: '4px solid #6366f1',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                    cursor: 'grab',
+                    opacity: draggedIdx === idx ? 0.4 : 1,
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  <div title="Drag to reorder" style={{ color: 'var(--muted)', fontSize: 18, cursor: 'grab', userSelect: 'none', paddingTop: 2 }}>
+                    ⠿
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <span className="pill" style={{ fontWeight: 700, fontSize: '11px', background: '#f3f4f6' }}>
+                        Module {idx + 1}
+                      </span>
+                      <b style={{ fontSize: '15px' }}>{m.title}</b>
+                      {m.weeks && (
+                        <span className="small muted">⏱ {m.weeks} {m.weeks === 1 ? 'Week' : 'Weeks'}</span>
+                      )}
+                    </div>
+
+
+                    {/* Topics Checklist */}
+                    {topics.length > 0 ? (
+                      <div style={{ marginTop: '10px', paddingLeft: '4px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--muted)', marginBottom: '4px' }}>
+                          Topics & Practical Areas:
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          {topics.map((t, tIdx) => (
+                            <span
+                              key={t.id || tIdx}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                background: '#f9fafb',
+                                border: '1px solid #e5e7eb',
+                                padding: '4px 10px',
+                                borderRadius: '6px',
+                                fontSize: '12px',
+                                color: '#374151',
+                              }}
+                            >
+                              <span style={{ color: '#10b981', fontWeight: 'bold' }}>•</span>
+                              {t.title || t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="small muted" style={{ marginTop: '6px' }}>
+                        Core module topics and laboratory exercises.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Actions (Admins manage master syllabus) */}
+                  {!isTrainer && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', alignSelf: 'center' }}>
+                      <button
+                        className="btn ghost sm"
+                        style={{ color: 'var(--bad)', borderColor: 'var(--line)', cursor: 'pointer' }}
+                        onClick={() => handleDeleteModule(m.id, m.title)}
+                        title="Delete from master curriculum"
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Trash2 size={13} /> Delete</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="empty" style={{ padding: '36px' }}>
+            No modules added for this course duration yet. Click <b>+ Add Syllabus Module</b> above to create one.
+          </div>
+        )}
+      </section>
+
+      {/* ADD MODULE MODAL */}
+      {showAddModal && (
+        <div className="overlay" onClick={() => setShowAddModal(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>Add Syllabus Module</h2>
+            <p className="small muted" style={{ marginBottom: '16px' }}>
+              Add a new module to {currentCourse?.name || 'Course'} ({selectedDuration} Months Track).
+            </p>
+            <form onSubmit={handleAddModule}>
+              <div className="fld">
+                <label>Module Title *</label>
+                <input
+                  className="inp"
+                  required
+                  placeholder="e.g. Advanced State Management & Redux"
+                  value={newModule.title}
+                  onChange={(e) => setNewModule({ ...newModule, title: e.target.value })}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="fld">
+                  <label>Duration (Weeks)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="12"
+                    className="inp"
+                    value={newModule.weeks}
+                    onChange={(e) => setNewModule({ ...newModule, weeks: e.target.value })}
+                  />
+                </div>
+                <div className="fld">
+                  <label>Sort Order</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="inp"
+                    value={newModule.order}
+                    onChange={(e) => setNewModule({ ...newModule, order: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="fld" style={{ marginTop: '12px' }}>
+                <label>Topics & Practical Focus (Comma-separated)</label>
+                <textarea
+                  className="inp"
+                  rows={2}
+                  placeholder="e.g. Models & Migrations, Views & URL Routing, Admin Customization"
+                  value={newModule.topicsText}
+                  onChange={(e) => setNewModule({ ...newModule, topicsText: e.target.value })}
+                />
+              </div>
+
+              <div className="actions" style={{ marginTop: '20px' }}>
+                <button type="button" className="btn ghost" onClick={() => setShowAddModal(false)} disabled={submitting}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn" disabled={submitting}>
+                  {submitting ? 'Adding...' : 'Add Module'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </Layout>
+  );
+}
