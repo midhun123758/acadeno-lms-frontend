@@ -527,141 +527,14 @@ export default function DailyTasks() {
                   }}
                 >
                   <div
-                    style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%', position: 'relative' }}
+                    style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%' }}
                   >
-                    {/* Header Row: Title & Badges */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                      <span
-                        onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
-                        style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
-                      >
-                        {t.title}
-                      </span>
-
-                      {/* Trainer Badge */}
-                      {t.trainer_name && (
-                        <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600 }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
-                        </span>
-                      )}
-
-                      {/* Topic Badge */}
-                      {t.topic && (
-                        <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontWeight: 600 }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {t.topic}</span>
-                        </span>
-                      )}
-
-                      {/* Expected Today Indicator */}
-                      {isToday && !isDone && (
-                        <span className="pill warn" style={{ fontSize: '11px' }}>
-                          Expected Today
-                        </span>
-                      )}
-
-                      {/* Multi-student checklist summary */}
-                      {Array.isArray(t.student_topics) && t.student_topics.length > 0 && (() => {
-                        const totalItems = t.student_topics.length;
-                        const doneItems = t.student_topics.filter((st) => st.completed).length;
-                        const allDone = doneItems === totalItems;
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
-                            className={`pill ${allDone ? 'ok' : ''}`}
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              border: allDone ? '1px solid #86efac' : '1px solid #c7d2fe',
-                              background: allDone ? '#dcfce7' : '#eef2ff',
-                              color: allDone ? '#15803d' : '#4338ca',
-                            }}
-                          >
-                            {totalItems} student{totalItems === 1 ? '' : 's'} · {doneItems}/{totalItems} done
-                          </button>
-                        );
-                      })()}
-                    </div>
-
-                    {/* Expandable Student-Topic Checklist */}
-                    {expandedTaskId === t.id && Array.isArray(t.student_topics) && t.student_topics.length > 0 && (
-                      <div
-                        style={{
-                          margin: '8px 0',
-                          padding: '10px 12px',
-                          borderRadius: 10,
-                          background: 'var(--surface-2)',
-                          border: '1px solid var(--line)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 6,
-                        }}
-                      >
-                        {t.student_topics.map((item) => (
-                          <label
-                            key={item.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 10,
-                              padding: '6px 8px',
-                              borderRadius: 8,
-                              background: 'var(--surface)',
-                              border: '1px solid var(--line)',
-                              cursor: 'pointer',
-                              fontSize: 13,
-                            }}
-                          >
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                              <input
-                                type="checkbox"
-                                checked={!!item.completed}
-                                onChange={() => handleToggleTopicItem(t.id, item.id)}
-                                style={{ width: 15, height: 15, accentColor: '#10b981', cursor: 'pointer' }}
-                              />
-                              <b style={{ color: 'var(--ink)', textDecoration: item.completed ? 'line-through' : 'none' }}>
-                                {item.student_name || 'All Students'}
-                              </b>
-                              <span style={{ color: 'var(--muted)' }}>— {item.topic}</span>
-                            </span>
-                            <span className={`pill ${item.completed ? 'ok' : 'warn'}`} style={{ fontSize: 11, fontWeight: 700 }}>
-                              {item.completed ? 'Done' : 'Pending'}
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Description / Scope */}
-                    {t.description && (
-                      <p style={{ margin: '6px 0 8px', color: 'var(--muted)', fontSize: '15px' }}>
-                        {t.description}
-                      </p>
-                    )}
-
-                    {/* Trainer Daily Note / Remarks */}
-                    {t.remarks && (
-                      <p style={{ margin: '4px 0 8px', fontSize: '14px', color: '#6b7280', fontStyle: 'italic', background: 'var(--surface-2)', padding: '5px 12px', borderRadius: '6px', display: 'inline-block' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><FileText size={13} /> Note: {t.remarks}</span>
-                      </p>
-                    )}
-
-                    {/* Metadata Footer */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '8px', flexWrap: 'wrap', fontSize: '13px', color: 'var(--muted)' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', fontWeight: 600 }}>
-                        <Calendar size={15} /> Expected Completion: <b style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</b>
-                      </span>
-                      {t.completed_on && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', fontWeight: 600 }}>
-                          <CheckCircle2 size={15} /> Settled on: <b style={{ color: 'var(--ink)' }}>{t.completed_on}</b>
-                        </span>
-                      )}
-                      <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: '14px', fontWeight: 700 }}>
-                        {isDone ? 'Settled & Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                      </span>
-                    </div>
+                    <span
+                      onClick={() => setViewTaskId(t.id)}
+                      style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
+                    >
+                      {t.title}
+                    </span>
                   </div>
 
                   {/* Actions */}
@@ -674,16 +547,6 @@ export default function DailyTasks() {
                     >
                       <Eye size={14} /> View
                     </button>
-                    {Array.isArray(t.student_topics) && t.student_topics.length > 0 && (
-                      <button
-                        type="button"
-                        className="btn ghost sm"
-                        style={{ fontSize: '13px', fontWeight: 600, padding: '6px 10px' }}
-                        onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
-                      >
-                        {expandedTaskId === t.id ? 'Hide Checklist ▴' : 'Checklist ▾'}
-                      </button>
-                    )}
                     <button
                       className={`btn ${isDone ? 'ghost' : 'sm'}`}
                       style={{ minWidth: '130px', fontSize: '14px', fontWeight: 700, padding: '8px 14px' }}
@@ -909,11 +772,37 @@ export default function DailyTasks() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
               <div style={{ minWidth: 0 }}>
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>{viewTask.title}</h2>
-                {viewTask.trainer_name && (
-                  <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
-                    Trainer: <b style={{ color: 'var(--ink)' }}>{viewTask.trainer_name}</b>
-                  </div>
-                )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                  {viewTask.trainer_name && (
+                    <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600, fontSize: 12 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {viewTask.trainer_name}</span>
+                    </span>
+                  )}
+                  {viewTask.topic && (
+                    <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontWeight: 600, fontSize: 12 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {viewTask.topic}</span>
+                    </span>
+                  )}
+                  {Array.isArray(viewTask.student_topics) && viewTask.student_topics.length > 0 && (() => {
+                    const totalItems = viewTask.student_topics.length;
+                    const doneItems = viewTask.student_topics.filter((st) => st.completed).length;
+                    const allDone = doneItems === totalItems;
+                    return (
+                      <span
+                        className={`pill ${allDone ? 'ok' : ''}`}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          border: allDone ? '1px solid #86efac' : '1px solid #c7d2fe',
+                          background: allDone ? '#dcfce7' : '#eef2ff',
+                          color: allDone ? '#15803d' : '#4338ca',
+                        }}
+                      >
+                        {totalItems} student{totalItems === 1 ? '' : 's'} · {doneItems}/{totalItems} done
+                      </span>
+                    );
+                  })()}
+                </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <span
