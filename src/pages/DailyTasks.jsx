@@ -542,125 +542,15 @@ export default function DailyTasks() {
                 >
                   <div
                     style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%', position: 'relative' }}
-                    onMouseEnter={() => handleTaskMouseEnter(t.id)}
-                    onMouseLeave={handleTaskMouseLeave}
                   >
                     {/* Header Row: Title & Badges */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                       <span
-                        onClick={() => {
-                          if (Array.isArray(t.student_topics) && t.student_topics.length > 0) {
-                            setExpandedTaskId((cur) => (cur === t.id ? null : t.id));
-                          }
-                        }}
+                        onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
                         style={{ fontSize: '16px', fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
                       >
                         {t.title}
                       </span>
-
-                      {/* Hover Task & Student Detail Modal */}
-                      {hoveredTaskId === t.id && expandedTaskId !== t.id && (
-                        <div
-                          onMouseEnter={() => handleTaskMouseEnter(t.id)}
-                          onMouseLeave={handleTaskMouseLeave}
-                          style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            paddingTop: '6px',
-                            zIndex: 60,
-                            width: 'min(360px, 100%)',
-                            maxWidth: 'calc(100vw - 48px)',
-                          }}
-                        >
-                        <div
-                          style={{
-                            background: 'var(--surface)',
-                            border: '1px solid var(--line)',
-                            borderRadius: 12,
-                            boxShadow: '0 14px 34px rgba(15, 23, 42, 0.16)',
-                            padding: '12px 14px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 7,
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                            <b style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{t.title}</b>
-                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
-                              {isDone ? 'Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                            </span>
-                          </div>
-
-                          {t.trainer_name && (
-                            <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-                              Trainer: <b style={{ color: 'var(--ink)' }}>{t.trainer_name}</b>
-                            </div>
-                          )}
-
-                          {t.description && (
-                            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.4 }}>
-                              {t.description}
-                            </p>
-                          )}
-
-                          {Array.isArray(t.student_topics) && t.student_topics.length > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 6, borderTop: '1px solid var(--line)', maxHeight: 165, overflowY: 'auto' }}>
-                              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                Assigned Students & Topics
-                              </div>
-                              {t.student_topics.map((item) => (
-                                <label
-                                  key={item.id}
-                                  style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    gap: 8,
-                                    padding: '6px 8px',
-                                    borderRadius: 8,
-                                    background: 'var(--surface-2)',
-                                    cursor: 'pointer',
-                                    fontSize: 13,
-                                  }}
-                                >
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                                    <input
-                                      type="checkbox"
-                                      checked={!!item.completed}
-                                      onChange={() => handleToggleTopicItem(t.id, item.id)}
-                                      style={{ width: 15, height: 15, accentColor: '#10b981', cursor: 'pointer' }}
-                                    />
-                                    <b style={{ color: 'var(--ink)', textDecoration: item.completed ? 'line-through' : 'none' }}>
-                                      {item.student_name || 'All Students'}
-                                    </b>
-                                    <span style={{ color: 'var(--muted)' }}>— {item.topic}</span>
-                                  </span>
-                                  <span style={{ fontSize: 11, fontWeight: 700, color: item.completed ? '#15803d' : '#b45309' }}>
-                                    {item.completed ? 'Done' : 'Pending'}
-                                  </span>
-                                </label>
-                              ))}
-                            </div>
-                          ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 8, borderTop: '1px solid var(--line)', fontSize: 13 }}>
-                              <div>
-                                Student: <b style={{ color: 'var(--ink)' }}>{t.student_name || 'All Students'}</b>
-                              </div>
-                              {t.topic && (
-                                <div>
-                                  Assigned Task / Topic: <b style={{ color: 'var(--ink)' }}>{t.topic}</b>
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          <div style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>
-                            Expected Completion: <b style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</b>
-                          </div>
-                        </div>
-                        </div>
-                      )}
 
                       {/* Trainer Badge */}
                       {t.trainer_name && (
