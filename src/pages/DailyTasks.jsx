@@ -789,7 +789,17 @@ export default function DailyTasks() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    {Array.isArray(t.student_topics) && t.student_topics.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn ghost sm"
+                        style={{ fontSize: '13px', fontWeight: 600, padding: '6px 10px' }}
+                        onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
+                      >
+                        {expandedTaskId === t.id ? 'Hide Checklist ▴' : 'Checklist ▾'}
+                      </button>
+                    )}
                     <button
                       className={`btn ${isDone ? 'ghost' : 'sm'}`}
                       style={{ minWidth: '130px', fontSize: '14px', fontWeight: 700, padding: '8px 14px' }}
