@@ -873,10 +873,19 @@ export default function Attendance() {
                             {isAdmin ? (
                               <>
                                 <td style={{ padding: '12px 18px', fontSize: 13, color: 'var(--muted)' }}>
-                                  {s.marked_by ? (
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                      <UserCheck size={13} style={{ color: 'var(--muted)' }} /> {s.marked_by}
-                                    </span>
+                                  {s.marked_by || s.marked_time ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                      {s.marked_by && (
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                          <UserCheck size={13} style={{ color: 'var(--muted)' }} /> {s.marked_by}
+                                        </span>
+                                      )}
+                                      {s.marked_time && (
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>
+                                          <Clock size={11} /> {s.marked_time}
+                                        </span>
+                                      )}
+                                    </div>
                                   ) : '—'}
                                 </td>
                                 <td style={{ padding: '12px 18px', fontSize: 13, color: s.note ? 'var(--ink)' : 'var(--muted)' }}>
@@ -1375,7 +1384,12 @@ export default function Attendance() {
                           {rec.note || '—'}
                         </td>
                         <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>
-                          {rec.marked_by || 'Trainer'}
+                          <div>{rec.marked_by || 'Trainer'}</div>
+                          {rec.marked_time && (
+                            <div style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600, marginTop: 2 }}>
+                              {rec.marked_time}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
