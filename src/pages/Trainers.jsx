@@ -7,6 +7,7 @@ import { BookOpen, User, Users, FileText } from 'lucide-react';
 import { fetchWithAuth } from '../api';
 
 export default function Trainers() {
+  const navigate = useNavigate();
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -567,9 +568,11 @@ export default function Trainers() {
                 <div className="sgrid">
                   {students.map((s) => (
                     <button
+                      type="button"
                       className="sbtn"
                       key={s.id}
-                      onClick={() => alert(`Student: ${s.name} (${s.track})`)}
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => navigate(`/students/${s.id}`)}
                     >
                       <span className="av sm" style={{ '--h': 285 }}>
                         {s.initials}
