@@ -6,6 +6,47 @@ import { BookOpen, User, Users, FileText } from 'lucide-react';
 
 import { fetchWithAuth } from '../api';
 
+function formatCompanyTenure(joinedStr) {
+  if (!joinedStr) return null;
+  const start = new Date(joinedStr);
+  if (Number.isNaN(start.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  if (startDay > today) return { label: 'Starts soon', shortLabel: '0d', totalDays: 0 };
+
+  let years = today.getFullYear() - startDay.getFullYear();
+  let months = today.getMonth() - startDay.getMonth();
+  let days = today.getDate() - startDay.getDate();
+
+  if (days < 0) {
+    months -= 1;
+    const prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  const totalDays = Math.floor((today - startDay) / (1000 * 60 * 60 * 24));
+  const parts = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+  if (months > 0) parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
+  if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+
+  const shortParts = [];
+  if (years > 0) shortParts.push(`${years}y`);
+  if (months > 0) shortParts.push(`${months}m`);
+  if (days > 0 || shortParts.length === 0) shortParts.push(`${days}d`);
+
+  return {
+    label: parts.join(', '),
+    shortLabel: shortParts.join(' '),
+    totalDays,
+  };
+}
+
 export default function Trainers() {
   const navigate = useNavigate();
   const [trainers, setTrainers] = useState([]);
@@ -247,13 +288,7 @@ export default function Trainers() {
   if (selectedTrainer) {
     const t = selectedTrainer;
     const students = t.students || [];
-    const tasks = t.tasks || [];
-    const cnt = {
-      todo: tasks.filter((k) => k.status === 'todo' || k.status === 'pending').length,
-      progress: tasks.filter((k) => k.status === 'progress' || k.status === 'in_progress').length,
-      done: tasks.filter((k) => k.status === 'done' || k.status === 'completed').length,
-      over: 0,
-    };
+    const tenure = formatCompanyTenure(t.joined);
 
     return (
       <Layout activeTab="trainers">
@@ -356,7 +391,9 @@ export default function Trainers() {
                     <>
                       {t.joined}
                       <br />
-                      <span className="small muted">Active with company</span>
+                      <span className="small muted">
+                        {tenure ? `${tenure.label} (${tenure.totalDays} days)` : 'Active with company'}
+                      </span>
                     </>
                   ) : (
                     <button className="addlink" onClick={() => setShowEditModal(true)}>
@@ -427,135 +464,22 @@ export default function Trainers() {
             {/* Top Metric Stats */}
             <div className="metrics" style={{ margin: 0 }}>
               <div className="metric">
+                <span className="l">Time in company</span>
+                <b className="n" style={{ fontSize: 20 }}>{tenure ? tenure.shortLabel : '—'}</b>
+              </div>
+              <div className="metric">
+                <span className="l">Total days</span>
+                <b className="n">{tenure ? tenure.totalDays : '—'}</b>
+              </div>
+              <div className="metric">
                 <span className="l">Students handled</span>
                 <b className="n">{students.length}</b>
               </div>
               <div className="metric">
-                <span className="l">Pending</span>
-                <b className="n">{cnt.todo}</b>
-              </div>
-              <div className="metric">
-                <span className="l">In progress</span>
-                <b className="n">{cnt.progress}</b>
-              </div>
-              <div className="metric">
-                <span className="l">Completed</span>
-                <b className="n">{cnt.done}</b>
-              </div>
-              <div className="metric">
-                <span className="l">Overdue</span>
-                <b className="n" style={{ color: cnt.over ? 'var(--bad)' : 'inherit' }}>
-                  {cnt.over}
-                </b>
+                <span className="l">Experience</span>
+                <b className="n" style={{ fontSize: 20 }}>{t.experience ? `${t.experience} yrs` : '—'}</b>
               </div>
             </div>
-
-            {/* Tasks Card */}
-            <section className="card">
-              <div className="cardhead">
-                <h2>Tasks</h2>
-                <button className="btn sm" onClick={() => setShowTaskModal(true)}>
-                  <svg className="i" viewBox="0 0 24 24" style={{ width: 14, height: 14 }}>
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  <span>Add task</span>
-                </button>
-              </div>
-
-              {tasks.length > 0 ? (
-                <>
-                  <div className="tabs" role="tablist">
-                    {[
-                      ['all', 'All', tasks.length],
-                      ['todo', 'Pending', cnt.todo],
-                      ['progress', 'In progress', cnt.progress],
-                      ['done', 'Completed', cnt.done],
-                    ].map(([key, label, count]) => (
-                      <button
-                        key={key}
-                        role="tab"
-                        aria-selected={taskFilter === key}
-                        onClick={() => setTaskFilter(key)}
-                      >
-                        {label} ({count})
-                      </button>
-                    ))}
-                  </div>
-                  <div>
-                    {tasks
-                      .filter((tk) => {
-                        if (taskFilter === 'all') return true;
-                        if (taskFilter === 'todo') return tk.status === 'todo' || tk.status === 'pending';
-                        if (taskFilter === 'progress') return tk.status === 'progress' || tk.status === 'in_progress';
-                        if (taskFilter === 'done') return tk.status === 'done' || tk.status === 'completed';
-                        return tk.status === taskFilter;
-                      })
-                      .map((k) => {
-                        const isDone = k.status === 'done' || k.status === 'completed';
-                        return (
-                          <div
-                            className={`trow ${isDone ? 'done' : ''}`}
-                            key={k.id}
-                            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
-                            onClick={() => toggleTaskStatus(k.id, k.status)}
-                            title="Click to toggle completed status"
-                          >
-                            <div className="tx" style={{ flex: 1, paddingRight: '12px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                <b>{k.title}</b>
-                                {k.topic && (
-                                  <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontSize: '11px', fontWeight: 600 }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {k.topic}</span>
-                                  </span>
-                                )}
-                                <span className="pill" style={{ background: k.student_name && k.student_name !== 'All Students' ? '#ecfdf5' : '#f1f5f9', color: k.student_name && k.student_name !== 'All Students' ? '#065f46' : '#475569', fontSize: '11px', fontWeight: 500 }}>
-                                  {k.student_name && k.student_name !== 'All Students' ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Student: {k.student_name}</span>) : (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Users size={12} /> All Students</span>)}
-                                </span>
-                                {k.is_self_planned ? (
-                                  <span className="pill" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '10px' }}>
-                                    Trainer Daily Plan
-                                  </span>
-                                ) : (
-                                  <span className="pill" style={{ background: '#f3f4f6', color: '#4b5563', fontSize: '10px' }}>
-                                    Admin Assigned
-                                  </span>
-                                )}
-                              </div>
-                              {(k.desc || k.description) && <p style={{ margin: '4px 0' }}>{k.desc || k.description}</p>}
-                              {k.remarks && (
-                                <p style={{ margin: '2px 0', fontSize: '12px', color: '#6b7280', fontStyle: 'italic' }}>
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><FileText size={12} /> Note: {k.remarks}</span>
-                                </p>
-                              )}
-                              <div className="meta2" style={{ display: 'flex', gap: '12px', marginTop: '4px' }}>
-                                <span className="small muted">Expected Completion: <b>{k.deadline}</b></span>
-                                {k.completed_on && <span className="small muted">Completed: {k.completed_on}</span>}
-                                <span className={`pill ${isDone ? 'ok' : k.status === 'in_progress' || k.status === 'progress' ? '' : 'warn'}`}>
-                                  {isDone ? 'Completed' : k.status === 'in_progress' || k.status === 'progress' ? 'In progress' : 'Pending'}
-                                </span>
-                              </div>
-                            </div>
-                            <button
-                              className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                              style={{ minWidth: '95px', padding: '4px 8px' }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleTaskStatus(k.id, k.status);
-                              }}
-                            >
-                              {isDone ? 'Done' : 'Settle Done'}
-                            </button>
-                          </div>
-                        );
-                      })}
-                  </div>
-                </>
-              ) : (
-                <div className="empty" style={{ padding: '22px 8px' }}>
-                  No tasks assigned yet. Add a task with a deadline for this trainer.
-                </div>
-              )}
-            </section>
 
             {/* Students Handled Card */}
             <section className="card">
