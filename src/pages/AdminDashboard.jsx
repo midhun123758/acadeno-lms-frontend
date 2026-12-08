@@ -195,7 +195,13 @@ export default function AdminDashboard() {
   const alertsList = data?.alerts || [];
   const trainerDailyTasks = data?.trainer_daily_tasks || [];
   const studentsDailyAttendance = data?.students_daily_attendance || [];
-  const leaveRequests = data?.leave_requests || [];
+  const nowDate = new Date();
+  const todayLeaveStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+  const leaveRequests = (data?.leave_requests || []).filter((lr) => {
+    const from = lr.from_date || '';
+    const to = lr.to_date || from;
+    return from && from <= todayLeaveStr && to >= todayLeaveStr;
+  });
   const pendingLeavesCount = leaveRequests.filter((l) => l.status === 'pending').length;
 
   const handleReviewLeave = async (leaveId, action) => {
@@ -519,7 +525,7 @@ export default function AdminDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="muted">No trainer leave requests yet.</div>
+              <div className="muted">No trainer leave requests for today.</div>
             )}
           </div>
 
