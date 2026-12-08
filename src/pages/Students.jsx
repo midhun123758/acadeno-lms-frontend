@@ -1079,60 +1079,68 @@ export default function Students() {
 
                       {/* TODAY'S STATUS */}
                       <td style={{ padding: '12px 8px', verticalAlign: 'middle', textAlign: 'center', whiteSpace: 'nowrap' }}>
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '3px 9px',
-                            borderRadius: 999,
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            textTransform: 'capitalize',
-                            background:
-                              today === 'present'
-                                ? 'var(--ok-bg)'
-                                : today === 'late'
-                                ? 'var(--warn-bg)'
-                                : today === 'absent'
-                                ? 'var(--bad-bg)'
-                                : 'var(--surface-2)',
-                            color:
-                              today === 'present'
-                                ? 'var(--ok)'
-                                : today === 'late'
-                                ? 'var(--warn)'
-                                : today === 'absent'
-                                ? 'var(--bad)'
-                                : 'var(--muted)',
-                          }}
-                        >
-                          {today}
-                        </span>
+                        {s.status === 'pending_verification' ? (
+                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>—</span>
+                        ) : (
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '3px 9px',
+                              borderRadius: 999,
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              textTransform: 'capitalize',
+                              background:
+                                today === 'present'
+                                  ? 'var(--ok-bg)'
+                                  : today === 'late'
+                                  ? 'var(--warn-bg)'
+                                  : today === 'absent'
+                                  ? 'var(--bad-bg)'
+                                  : 'var(--surface-2)',
+                              color:
+                                today === 'present'
+                                  ? 'var(--ok)'
+                                  : today === 'late'
+                                  ? 'var(--warn)'
+                                  : today === 'absent'
+                                  ? 'var(--bad)'
+                                  : 'var(--muted)',
+                            }}
+                          >
+                            {today}
+                          </span>
+                        )}
                       </td>
 
                       {/* ATTENDANCE PROGRESS */}
                       <td style={{ padding: '12px 10px', verticalAlign: 'middle' }}>
-                        <div style={{ minWidth: 94 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginBottom: 4 }}>
-                            <span style={{ fontWeight: 600, color: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }}>
-                              {pct}%
-                            </span>
-                            <span style={{ color: 'var(--muted)' }}>
-                              {att.present_count || 0}/{att.total_sessions || 0}
-                            </span>
+                        {s.status === 'pending_verification' ? (
+                          <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Not enrolled</span>
+                        ) : (
+                          <div style={{ minWidth: 94 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginBottom: 4 }}>
+                              <span style={{ fontWeight: 600, color: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }}>
+                                {pct}%
+                              </span>
+                              <span style={{ color: 'var(--muted)' }}>
+                                {att.present_count || 0}/{att.total_sessions || 0}
+                              </span>
+                            </div>
+                            <div style={{ width: '100%', height: 5, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  width: `${Math.min(pct, 100)}%`,
+                                  height: '100%',
+                                  background: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)',
+                                  borderRadius: 3,
+                                }}
+                              />
+                            </div>
                           </div>
-                          <div style={{ width: '100%', height: 5, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
-                            <div
-                              style={{
-                                width: `${Math.min(pct, 100)}%`,
-                                height: '100%',
-                                background: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)',
-                                borderRadius: 3,
-                              }}
-                            />
-                          </div>
-                        </div>
+                        )}
                       </td>
 
                       {/* ACTION */}
