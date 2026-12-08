@@ -1246,7 +1246,7 @@ export default function Attendance() {
                 Search Attendance Records
               </h3>
               <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--muted)' }}>
-                Filter attendance logs by day and student name ({filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'} shown)
+                Filter attendance logs by day and student name ({Math.min(filteredRecords.length, 10)} of {filteredRecords.length} record{filteredRecords.length === 1 ? '' : 's'} shown)
               </p>
             </div>
 
@@ -1346,7 +1346,7 @@ export default function Attendance() {
                     </td>
                   </tr>
                 ) : (
-                  filteredRecords.map((rec) => {
+                  filteredRecords.slice(0, 10).map((rec) => {
                     const badge = getStatusBadge(rec.status);
                     return (
                       <tr key={rec.id} style={{ borderBottom: '1px solid var(--line)' }}>
