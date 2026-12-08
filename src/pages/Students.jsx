@@ -1449,18 +1449,20 @@ export default function Students() {
                 borderRadius: 20,
                 width: '100%',
                 maxWidth: 520,
-                padding: 28,
+                maxHeight: 'calc(100vh - 40px)',
+                overflowY: 'auto',
+                padding: '22px 24px',
                 boxShadow: 'var(--shadow)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 style={{ fontSize: 20, marginBottom: 8 }}>{isTrainer ? 'Submit Student for Enrollment' : 'Enroll New Student'}</h2>
+              <h2 style={{ fontSize: 20, marginBottom: 12 }}>{isTrainer ? 'Submit Student for Enrollment' : 'Enroll New Student'}</h2>
               {isTrainer && (
                 <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', color: '#92400e', padding: '10px 14px', borderRadius: 8, fontSize: 13, marginBottom: 14 }}>
                   <b>Trainer Notice:</b> Student submissions will be queued for Institute Admin verification before final enrollment and activation.
                 </div>
               )}
-              <form onSubmit={handleEnrollStudent} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <form onSubmit={handleEnrollStudent} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
                   <label style={{ fontSize: 13, fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: 4 }}>
                     Full Name *
