@@ -45,7 +45,8 @@ export default function StudentDetail() {
   const [savingMock, setSavingMock] = useState(false);
   const [selectedPlacement, setSelectedPlacement] = useState('in_training');
   const [savingPlacement, setSavingPlacement] = useState(false);
-  const [savingSkill, setSavingSkill] = useState('');
+  const [draftSkillRatings, setDraftSkillRatings] = useState(null);
+  const [savingSkills, setSavingSkills] = useState(false);
 
   // Trainer Updates Course Status (e.g. In Progress, Completed, Pending, Dropped)
   const handleCourseStatusChange = async (newStatus) => {
@@ -260,23 +261,46 @@ export default function StudentDetail() {
     }
   };
 
-  const handleRateSoftSkill = async (skillName, dotVal) => {
-    const curRatings = student?.soft_skills?.ratings || {};
-    const nextRating = curRatings[skillName] === dotVal ? 0 : dotVal;
-    setSavingSkill(skillName);
+  const handleSelectSoftSkillDot = (skillName, dotVal) => {
+    const baseRatings = draftSkillRatings ?? (student?.soft_skills?.ratings || {});
+    const nextRating = baseRatings[skillName] === dotVal ? 0 : dotVal;
+    const nextMap = { ...baseRatings };
+    if (nextRating === 0) {
+      delete nextMap[skillName];
+    } else {
+      nextMap[skillName] = nextRating;
+    }
+    setDraftSkillRatings(nextMap);
+  };
+
+  const handleSaveSoftSkills = async () => {
+    if (!draftSkillRatings) return;
+    const savedRatings = student?.soft_skills?.ratings || {};
+    const allSkillKeys = Array.from(new Set([...Object.keys(savedRatings), ...Object.keys(draftSkillRatings)]));
+    const changedSkills = allSkillKeys.filter((k) => (draftSkillRatings[k] || 0) !== (savedRatings[k] || 0));
+    if (changedSkills.length === 0) return;
+
+    setSavingSkills(true);
     try {
-      const res = await fetchWithAuth(`/api/students/${id}/skills/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ skill_name: skillName, rating: nextRating }),
-      });
-      if (res && res.soft_skills) {
-        setStudent((prev) => (prev ? { ...prev, soft_skills: res.soft_skills } : prev));
+      let latestSoftSkills = student?.soft_skills;
+      for (const skillName of changedSkills) {
+        const res = await fetchWithAuth(`/api/students/${id}/skills/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ skill_name: skillName, rating: draftSkillRatings[skillName] || 0 }),
+        });
+        if (res && res.soft_skills) {
+          latestSoftSkills = res.soft_skills;
+        }
       }
+      if (latestSoftSkills) {
+        setStudent((prev) => (prev ? { ...prev, soft_skills: latestSoftSkills } : prev));
+      }
+      setDraftSkillRatings(null);
     } catch (err) {
-      alert(err.message || 'Failed to update soft skill rating');
+      alert(err.message || 'Failed to update soft skill ratings');
     } finally {
-      setSavingSkill('');
+      setSavingSkills(false);
     }
   };
 
@@ -2220,8 +2244,15 @@ export default function StudentDetail() {
             'Adaptability',
             'Presentation',
           ];
-          const skillRatings = student?.soft_skills?.ratings || {};
-          const skillAvg = student?.soft_skills?.average;
+          const savedSkillRatings = student?.soft_skills?.ratings || {};
+          const skillRatings = draftSkillRatings ?? savedSkillRatings;
+          const ratedVals = Object.values(skillRatings).filter((v) => Number(v) > 0);
+          const skillAvg = ratedVals.length > 0
+            ? (ratedVals.reduce((a, b) => a + Number(b), 0) / ratedVals.length).toFixed(1)
+            : null;
+          const hasSkillChanges = draftSkillRatings !== null && softSkillNames.some(
+            (name) => (draftSkillRatings[name] || 0) !== (savedSkillRatings[name] || 0)
+          );
 
           return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -2403,7 +2434,6 @@ export default function StudentDetail() {
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       {softSkillNames.map((skillName, idx) => {
                         const currentVal = skillRatings[skillName] || 0;
-                        const isBusy = savingSkill === skillName;
                         return (
                           <div
                             key={skillName}
@@ -2414,7 +2444,7 @@ export default function StudentDetail() {
                               gap: 12,
                               padding: '12px 0',
                               borderBottom: idx < softSkillNames.length - 1 ? '1px solid var(--line)' : 'none',
-                              opacity: isBusy ? 0.6 : 1,
+                              opacity: savingSkills ? 0.6 : 1,
                             }}
                           >
                             <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
@@ -2427,8 +2457,8 @@ export default function StudentDetail() {
                                   <button
                                     key={dot}
                                     type="button"
-                                    disabled={!isTrainer || isBusy}
-                                    onClick={() => isTrainer && handleRateSoftSkill(skillName, dot)}
+                                    disabled={!isTrainer || savingSkills}
+                                    onClick={() => isTrainer && handleSelectSoftSkillDot(skillName, dot)}
                                     title={isTrainer ? `Rate ${skillName} ${dot}/5` : `${skillName}: ${currentVal || 0}/5`}
                                     style={{
                                       width: 28,
@@ -2451,9 +2481,25 @@ export default function StudentDetail() {
                   </div>
 
                   {isTrainer && (
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
-                      Select a dot to rate from 1 to 5. Select it again to clear.
-                    </p>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                      <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
+                        Select dots from 1 to 5, then click Update skills.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={savingSkills || !hasSkillChanges}
+                        onClick={handleSaveSoftSkills}
+                        style={{
+                          padding: '10px 20px',
+                          fontWeight: 700,
+                          fontSize: 14,
+                          opacity: savingSkills || !hasSkillChanges ? 0.65 : 1,
+                        }}
+                      >
+                        {savingSkills ? 'Updating...' : 'Update skills'}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

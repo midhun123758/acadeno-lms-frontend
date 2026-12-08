@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { fetchWithAuth, getCachedData } from '../api';
-import { CheckCircle, CheckCircle2, Clock, Plus, Search, Filter, Trash2, Calendar, User, Users, UserCheck, BookOpen, AlertCircle, FileText, ClipboardList, Pencil, Eye, X } from 'lucide-react';
+import { Check, CheckCircle, CheckCircle2, Clock, Plus, Search, Filter, Trash2, Calendar, User, Users, UserCheck, BookOpen, AlertCircle, FileText, ClipboardList, Pencil, Eye, X } from 'lucide-react';
 
 export default function DailyTasks() {
   const { user } = useAuth();
@@ -860,29 +860,49 @@ export default function DailyTasks() {
                   Assigned Students & Topics
                 </div>
                 {viewTask.student_topics.map((item) => (
-                  <label
+                  <div
                     key={item.id}
+                    onClick={() => handleToggleTopicItem(viewTask.id, item.id)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 8,
-                      padding: '7px 10px',
-                      borderRadius: 8,
+                      gap: 10,
+                      padding: '8px 12px',
+                      borderRadius: 10,
                       background: 'var(--surface-2)',
                       border: '1px solid var(--line)',
                       cursor: 'pointer',
                       fontSize: 13,
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                      <input
-                        type="checkbox"
-                        checked={!!item.completed}
-                        onChange={() => handleToggleTopicItem(viewTask.id, item.id)}
-                        style={{ width: 15, height: 15, accentColor: '#10b981', cursor: 'pointer' }}
-                      />
-                      <b style={{ color: 'var(--ink)', textDecoration: item.completed ? 'line-through' : 'none' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                      <button
+                        type="button"
+                        aria-label={item.completed ? 'Mark pending' : 'Mark done'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleTopicItem(viewTask.id, item.id);
+                        }}
+                        style={{
+                          width: 22,
+                          height: 22,
+                          borderRadius: 6,
+                          border: item.completed ? '1.5px solid #10b981' : '1.5px solid #cbd5e1',
+                          background: item.completed ? '#10b981' : '#ffffff',
+                          color: '#ffffff',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          cursor: 'pointer',
+                          padding: 0,
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {item.completed && <Check size={14} strokeWidth={3} />}
+                      </button>
+                      <b style={{ color: 'var(--ink)' }}>
                         {item.student_name || 'All Students'}
                       </b>
                       <span style={{ color: 'var(--muted)' }}>— {item.topic}</span>
@@ -890,7 +910,7 @@ export default function DailyTasks() {
                     <span className={`pill ${item.completed ? 'ok' : 'warn'}`} style={{ fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
                       {item.completed ? 'Done' : 'Pending'}
                     </span>
-                  </label>
+                  </div>
                 ))}
               </div>
             ) : (
