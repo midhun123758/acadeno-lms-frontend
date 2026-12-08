@@ -364,7 +364,6 @@ export default function DailyTasks() {
               <span className="pill" style={{ background: '#ede9fe', color: '#6d28d9', fontWeight: 600 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Calendar size={14} /> Day-to-Day Task Management</span>
               </span>
-              <span className="pill ok">Live Sync</span>
             </div>
             <h1 style={{ fontSize: '28px', fontWeight: 700, margin: '6px 0' }}>
               {isAdmin ? 'Day-to-Day Expected Tasks (Every Trainer)' : 'My Expected Day-to-Day Tasks'}
@@ -372,7 +371,7 @@ export default function DailyTasks() {
             <p className="small muted" style={{ fontSize: '15px' }}>
               {isAdmin
                 ? 'Direct oversight of syllabus topics covered, student task assignments, and daily completion logs for every trainer.'
-                : 'Log and track your expected syllabus topic tasks and student assignments day-to-day. Changes sync directly with Admin.'}
+                : 'Log and track your expected syllabus topic tasks and student assignments day-to-day.'}
             </p>
           </div>
 
@@ -617,7 +616,7 @@ export default function DailyTasks() {
             <p className="small muted" style={{ marginBottom: '14px' }}>
               {isAdmin
                 ? 'Assign a day-to-day syllabus topic and expected deliverables directly to a trainer.'
-                : 'Set your day-to-day expected task target. This will automatically sync to the Admin dashboard.'}
+                : 'Set your day-to-day expected task target.'}
             </p>
             <form onSubmit={handleCreateTask}>
               {/* Trainer Selector for Admin */}

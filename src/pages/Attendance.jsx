@@ -557,15 +557,14 @@ export default function Attendance() {
                 <span className="pill" style={{ background: '#ede9fe', color: '#6d28d9', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <Calendar size={13} /> All Students Attendance
                 </span>
-                <span className="pill ok">Live Sync</span>
               </div>
               <h2 style={{ fontSize: 20, color: 'var(--ink)', margin: '6px 0 2px' }}>
                 {isAdmin ? 'All Students Daily Attendance Overview' : 'All Students Attendance Roster & Marking'}
               </h2>
               <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>
                 {isAdmin
-                  ? 'Real-time visibility into day-to-day student attendance records submitted by trainers.'
-                  : 'Directly mark attendance for all students day-by-day (Present, Late, Half Day, Absent). Changes sync instantly with Admin and Trainer workspaces.'}
+                  ? 'Daily student attendance records submitted by trainers.'
+                  : 'Mark daily attendance for all students (Present, Late, Half Day, Absent).'}
               </p>
             </div>
 
@@ -695,11 +694,7 @@ export default function Attendance() {
                     : `Submit Attendance ${Object.keys(pendingChanges).length > 0 ? `(${Object.keys(pendingChanges).length} pending)` : ''}`}
                 </button>
               </div>
-            ) : (
-              <span className="pill" style={{ background: '#ede9fe', color: '#6d28d9', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={14} /> Admin Daily Review Mode (Trainers Submit)
-              </span>
-            )}
+            ) : null}
           </div>
 
           {/* Search Row */}
