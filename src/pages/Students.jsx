@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { Users, Search, FileText, ShieldCheck, CheckCheck, Clock, Ban, Trash2 } from 'lucide-react';
+import { Users, Search, FileText, ShieldCheck, CheckCheck, Clock, Ban, Trash2, Award, MoreHorizontal, ChevronLeft, ChevronRight, Eye, AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 
 import { fetchWithAuth, getCachedData } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +24,10 @@ export default function Students() {
   const [statusTabFilter, setStatusTabFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('name_asc');
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [openActionMenuId, setOpenActionMenuId] = useState(null);
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   // New Student Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -176,46 +180,75 @@ export default function Students() {
     }
   };
 
-  const handleVerifyStudent = async (studentId, action = 'approve') => {
-    const actionLabel = action === 'reject' ? 'reject this student enrollment' : 'verify and enroll this student';
-    if (!window.confirm(`Are you sure you want to ${actionLabel}?`)) return;
-    try {
-      const res = await fetchWithAuth(`/api/students/${studentId}/verify/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
-      });
-      alert(res.message || 'Action completed successfully.');
-      loadStudents();
-    } catch (err) {
-      alert(err.message || 'Failed to update student verification status');
-    }
+  const handleVerifyStudent = (studentId, action = 'approve', studentName = '') => {
+    const isReject = action === 'reject';
+    setConfirmDialog({
+      title: isReject ? 'Reject Student Enrollment' : 'Verify & Enroll Student',
+      message: isReject
+        ? `Are you sure you want to reject ${studentName || 'this student'}'s enrollment request?`
+        : `Verify and officially enroll ${studentName || 'this student'} into the LMS?`,
+      confirmLabel: isReject ? 'Reject Enrollment' : 'Verify & Enroll',
+      tone: isReject ? 'danger' : 'success',
+      onConfirm: async () => {
+        try {
+          const res = await fetchWithAuth(`/api/students/${studentId}/verify/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action }),
+          });
+          setConfirmDialog(null);
+          alert(res.message || 'Action completed successfully.');
+          loadStudents();
+        } catch (err) {
+          setConfirmDialog(null);
+          alert(err.message || 'Failed to update student verification status');
+        }
+      },
+    });
   };
 
-  const handleBlacklistStudent = async (studentId, studentName) => {
-    if (!window.confirm(`Close course for ${studentName || 'this student'}?`)) return;
-    try {
-      await fetchWithAuth(`/api/students/${studentId}/status/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'blacklisted' }),
-      });
-      loadStudents();
-    } catch (err) {
-      alert(err.message || 'Failed to blacklist student');
-    }
+  const handleBlacklistStudent = (studentId, studentName) => {
+    setConfirmDialog({
+      title: 'Close Student Course',
+      message: `Are you sure you want to close the course for ${studentName || 'this student'}?`,
+      confirmLabel: 'Close Course',
+      tone: 'danger',
+      onConfirm: async () => {
+        try {
+          await fetchWithAuth(`/api/students/${studentId}/status/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'blacklisted' }),
+          });
+          setConfirmDialog(null);
+          loadStudents();
+        } catch (err) {
+          setConfirmDialog(null);
+          alert(err.message || 'Failed to blacklist student');
+        }
+      },
+    });
   };
 
-  const handleRemoveStudent = async (studentId, studentName) => {
-    if (!window.confirm(`Permanently remove ${studentName || 'this student'} from the LMS?`)) return;
-    try {
-      await fetchWithAuth(`/api/students/${studentId}/`, {
-        method: 'DELETE',
-      });
-      loadStudents();
-    } catch (err) {
-      alert(err.message || 'Failed to remove student');
-    }
+  const handleRemoveStudent = (studentId, studentName) => {
+    setConfirmDialog({
+      title: 'Remove Student Permanently',
+      message: `This will permanently remove ${studentName || 'this student'} and their records from the LMS. This action cannot be undone.`,
+      confirmLabel: 'Remove Student',
+      tone: 'danger',
+      onConfirm: async () => {
+        try {
+          await fetchWithAuth(`/api/students/${studentId}/`, {
+            method: 'DELETE',
+          });
+          setConfirmDialog(null);
+          loadStudents();
+        } catch (err) {
+          setConfirmDialog(null);
+          alert(err.message || 'Failed to remove student');
+        }
+      },
+    });
   };
 
   const selectedTrainerObj = trainers.find((t) => String(t.id) === String(selectedTrainerId));
@@ -300,6 +333,22 @@ export default function Students() {
     return 0;
   });
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, courseFilter, selectedTrainerId, statusTabFilter, sortBy, pageSize]);
+
+  useEffect(() => {
+    if (!openActionMenuId) return undefined;
+    const handleOutsideClick = () => setOpenActionMenuId(null);
+    document.addEventListener('click', handleOutsideClick);
+    return () => document.removeEventListener('click', handleOutsideClick);
+  }, [openActionMenuId]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedStudents.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * pageSize;
+  const paginatedStudents = sortedStudents.slice(startIndex, startIndex + pageSize);
+
   // Calculate metrics
   const totalCount = students.length;
   const pendingCount = students.filter((s) => s.status === 'pending_verification').length;
@@ -337,62 +386,81 @@ export default function Students() {
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* TOP STATS STRIP */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-          <div className="stat feat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
-            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
-              {isTrainer ? 'Assigned Students' : 'Total Enrolled'}
-            </span>
-            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: 'var(--accent)', display: 'block', marginTop: 4 }}>
-              {loading ? '...' : totalCount}
-            </b>
-            <span className="small muted">Active enrolled students</span>
-          </div>
-
-          <div className="stat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
-            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
-              Avg Attendance Rate
-            </span>
-            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: avgAttendance >= 80 ? 'var(--ok)' : 'var(--warn)', display: 'block', marginTop: 4 }}>
-              {loading ? '...' : `${avgAttendance}%`}
-            </b>
-            <span className="small muted">Across all sessions</span>
-          </div>
-
-          <div className="stat" style={{ background: 'var(--surface)', padding: '20px 24px', borderRadius: 16, border: '1px solid var(--line)' }}>
-            <span className="l" style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
-              Present Today
-            </span>
-            <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: 'var(--ok)', display: 'block', marginTop: 4 }}>
-              {loading ? '...' : presentToday}
-            </b>
-            <span className="small muted">{totalCount - presentToday} absent or unmarked</span>
-          </div>
-
-          {pendingCount > 0 && (
-            <div
-              className="stat"
-              style={{
-                background: '#fffbeb',
-                padding: '20px 24px',
-                borderRadius: 16,
-                border: '1px solid #fcd34d',
-                cursor: 'pointer',
-              }}
-              onClick={() => setStatusTabFilter('pending_verification')}
-              title="Click to view students awaiting verification"
-            >
-              <span className="l" style={{ fontSize: 13, color: '#92400e', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Clock size={14} /> Pending Verification
-              </span>
-              <b style={{ fontSize: 32, fontFamily: 'var(--f-display)', color: '#d97706', display: 'block', marginTop: 4 }}>
-                {loading ? '...' : pendingCount}
-              </b>
-              <span className="small" style={{ color: '#b45309', fontWeight: 500 }}>
-                {isTrainer ? 'Awaiting Admin Verification' : 'Awaiting Review & Approval'}
+        {/* TOP SUMMARY KPI CARDS */}
+        <div className="kpi-grid-4">
+          <div
+            className={`kpi-card ${statusTabFilter === 'ALL' ? 'is-selected' : ''}`}
+            onClick={() => setStatusTabFilter('ALL')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && setStatusTabFilter('ALL')}
+          >
+            <div className="kpi-card-top">
+              <span className="kpi-label">{isTrainer ? 'Assigned Students' : 'Total Students'}</span>
+              <span className="kpi-icon kpi-icon-purple">
+                <Users size={17} />
               </span>
             </div>
-          )}
+            <div className="kpi-value">{loading ? '...' : totalCount}</div>
+            <div className="kpi-meta">{avgAttendance}% avg attendance · {presentToday} present today</div>
+          </div>
+
+          <div
+            className={`kpi-card ${statusTabFilter === 'active' ? 'is-selected' : ''}`}
+            onClick={() => setStatusTabFilter('active')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && setStatusTabFilter('active')}
+          >
+            <div className="kpi-card-top">
+              <span className="kpi-label">Active Students</span>
+              <span className="kpi-icon kpi-icon-emerald">
+                <CheckCircle2 size={17} />
+              </span>
+            </div>
+            <div className="kpi-value" style={{ color: '#059669' }}>{loading ? '...' : activeCount}</div>
+            <div className="kpi-meta">Currently enrolled &amp; in training</div>
+          </div>
+
+          <div
+            className={`kpi-card ${statusTabFilter === 'pending_verification' ? 'is-selected' : ''}`}
+            onClick={() => setStatusTabFilter('pending_verification')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && setStatusTabFilter('pending_verification')}
+          >
+            <div className="kpi-card-top">
+              <span className="kpi-label">Pending Enrollments</span>
+              <span className="kpi-icon kpi-icon-amber">
+                <Clock size={17} />
+              </span>
+            </div>
+            <div className="kpi-value" style={{ color: pendingCount > 0 ? '#d97706' : 'var(--ink)' }}>
+              {loading ? '...' : pendingCount}
+            </div>
+            <div className="kpi-meta">
+              {pendingCount > 0
+                ? (isTrainer ? 'Awaiting admin verification' : 'Awaiting review & approval')
+                : 'No pending approvals'}
+            </div>
+          </div>
+
+          <div
+            className={`kpi-card ${statusTabFilter === 'completed' ? 'is-selected' : ''}`}
+            onClick={() => setStatusTabFilter('completed')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && setStatusTabFilter('completed')}
+          >
+            <div className="kpi-card-top">
+              <span className="kpi-label">Completed Students</span>
+              <span className="kpi-icon kpi-icon-indigo">
+                <Award size={17} />
+              </span>
+            </div>
+            <div className="kpi-value" style={{ color: 'var(--accent-2)' }}>{loading ? '...' : completedCount}</div>
+            <div className="kpi-meta">Graduated &amp; course completed</div>
+          </div>
         </div>
 
         {/* TRAINER BOX OPTIONS STRIP */}
@@ -960,7 +1028,7 @@ export default function Students() {
                 </tr>
               </thead>
               <tbody>
-                {sortedStudents.map((s) => {
+                {paginatedStudents.map((s) => {
                   const hue = getHue(s.id);
                   const att = s.attendance || {};
                   const pct = att.percentage !== undefined ? att.percentage : 100;
@@ -1144,80 +1212,91 @@ export default function Students() {
                       </td>
 
                       {/* ACTION */}
-                      <td style={{ padding: '12px 16px 12px 10px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 16px 12px 10px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap', position: 'relative' }}>
                         {!isTrainer && s.status === 'pending_verification' ? (
                           <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
-                              className="btn sm"
-                              style={{
-                                height: 30,
-                                padding: '0 10px',
-                                borderRadius: 8,
-                                fontSize: 11.5,
-                                fontWeight: 600,
-                                background: '#10b981',
-                                color: '#fff',
-                                border: 'none',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                whiteSpace: 'nowrap',
-                              }}
-                              onClick={() => handleVerifyStudent(s.id, 'approve')}
+                              className="btn-action btn-action-success"
+                              onClick={() => handleVerifyStudent(s.id, 'approve', s.full_name || s.name || s.username)}
                               title="Verify student and activate enrollment"
                             >
-                              Verify & Enroll
+                              Verify &amp; Enroll
                             </button>
                             <button
                               type="button"
-                              className="btn sm ghost"
-                              style={{
-                                height: 30,
-                                padding: '0 9px',
-                                borderRadius: 8,
-                                fontSize: 11.5,
-                                fontWeight: 600,
-                                color: '#dc2626',
-                                borderColor: '#fecaca',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                whiteSpace: 'nowrap',
-                              }}
-                              onClick={() => handleVerifyStudent(s.id, 'reject')}
+                              className="btn-action btn-action-danger-ghost"
+                              onClick={() => handleVerifyStudent(s.id, 'reject', s.full_name || s.name || s.username)}
                               title="Reject student enrollment"
                             >
                               Reject
                             </button>
                           </div>
                         ) : isTrainer && s.status === 'pending_verification' ? (
-                          <span title="Awaiting Admin Verification" style={{ fontSize: 11.5, color: '#b45309', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                          <span title="Awaiting Admin Verification" style={{ fontSize: 12, color: '#b45309', fontWeight: 600, whiteSpace: 'nowrap' }}>
                             Awaiting Review
                           </span>
                         ) : (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, position: 'relative' }} onClick={(e) => e.stopPropagation()}>
                             <button
+                              type="button"
+                              className="btn-action btn-action-primary"
                               onClick={() => navigate(`/students/${s.id}`)}
-                              style={{
-                                height: 30,
-                                padding: '0 12px',
-                                borderRadius: 8,
-                                fontSize: 12,
-                                fontWeight: 600,
-                                background: 'var(--accent)',
-                                border: 'none',
-                                color: '#fff',
-                                boxShadow: '0 2px 6px rgba(124, 77, 214, 0.2)',
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                whiteSpace: 'nowrap',
-                              }}
                             >
                               Profile →
                             </button>
+                            {!isTrainer && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn-action-icon"
+                                  aria-label="More student actions"
+                                  aria-expanded={openActionMenuId === s.id}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenActionMenuId(openActionMenuId === s.id ? null : s.id);
+                                  }}
+                                >
+                                  <MoreHorizontal size={15} />
+                                </button>
+                                {openActionMenuId === s.id && (
+                                  <div className="action-dropdown" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                      type="button"
+                                      className="action-dropdown-item"
+                                      onClick={() => {
+                                        setOpenActionMenuId(null);
+                                        navigate(`/students/${s.id}`);
+                                      }}
+                                    >
+                                      <Eye size={14} /> View Profile
+                                    </button>
+                                    {s.status !== 'blacklisted' && (
+                                      <button
+                                        type="button"
+                                        className="action-dropdown-item"
+                                        onClick={() => {
+                                          setOpenActionMenuId(null);
+                                          handleBlacklistStudent(s.id, s.full_name || s.name || s.username);
+                                        }}
+                                      >
+                                        <Ban size={14} /> Close Course
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      className="action-dropdown-item is-danger"
+                                      onClick={() => {
+                                        setOpenActionMenuId(null);
+                                        handleRemoveStudent(s.id, s.full_name || s.name || s.username);
+                                      }}
+                                    >
+                                      <Trash2 size={14} /> Remove Student
+                                    </button>
+                                  </div>
+                                )}
+                              </>
+                            )}
                           </div>
                         )}
                       </td>
@@ -1226,6 +1305,61 @@ export default function Students() {
                 })}
               </tbody>
             </table>
+            </div>
+
+            {/* TABLE PAGINATION FOOTER */}
+            <div className="table-pagination">
+              <div className="table-pagination-info">
+                Showing <strong>{startIndex + 1}</strong>–<strong>{Math.min(startIndex + pageSize, sortedStudents.length)}</strong> of <strong>{sortedStudents.length}</strong> students
+              </div>
+              <div className="table-pagination-controls">
+                <label className="table-pagesize-label">
+                  Rows:
+                  <select
+                    value={pageSize}
+                    onChange={(e) => setPageSize(Number(e.target.value))}
+                    className="table-pagesize-select"
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                  </select>
+                </label>
+                <div className="table-page-buttons">
+                  <button
+                    type="button"
+                    className="page-btn"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+                    .filter((p) => p === 1 || p === totalPages || Math.abs(p - safePage) <= 1)
+                    .map((p, idx, arr) => (
+                      <React.Fragment key={p}>
+                        {idx > 0 && p - arr[idx - 1] > 1 && <span className="page-ellipsis">…</span>}
+                        <button
+                          type="button"
+                          className={`page-btn ${p === safePage ? 'is-active' : ''}`}
+                          onClick={() => setCurrentPage(p)}
+                        >
+                          {p}
+                        </button>
+                      </React.Fragment>
+                    ))}
+                  <button
+                    type="button"
+                    className="page-btn"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Next page"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -1652,6 +1786,36 @@ export default function Students() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* CONFIRMATION DIALOG */}
+        {confirmDialog && (
+          <div className="confirm-backdrop" onClick={() => setConfirmDialog(null)}>
+            <div className="confirm-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+              <div className="confirm-header">
+                <span className={`confirm-icon ${confirmDialog.tone === 'danger' ? 'is-danger' : 'is-success'}`}>
+                  {confirmDialog.tone === 'danger' ? <AlertTriangle size={18} /> : <CheckCircle2 size={18} />}
+                </span>
+                <div>
+                  <h3 className="confirm-title">{confirmDialog.title}</h3>
+                  <p className="confirm-message">{confirmDialog.message}</p>
+                </div>
+              </div>
+              <div className="confirm-actions">
+                <button type="button" className="btn sm ghost" onClick={() => setConfirmDialog(null)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`btn-action ${confirmDialog.tone === 'danger' ? 'btn-action-danger' : 'btn-action-success'}`}
+                  style={{ height: 36, padding: '0 16px', fontSize: 13 }}
+                  onClick={confirmDialog.onConfirm}
+                >
+                  {confirmDialog.confirmLabel}
+                </button>
+              </div>
             </div>
           </div>
         )}
