@@ -264,13 +264,13 @@ export default function Attendance() {
     }
   };
 
-  // 1. Load list of students & trainers for the scope picker
+  // 1. Load list of students & trainers (admin only) for the scope picker
   useEffect(() => {
     async function loadPickers() {
       try {
         const [studRes, trRes] = await Promise.all([
           fetchWithAuth('/api/students/'),
-          fetchWithAuth('/api/trainers/').catch(() => []),
+          isAdmin ? fetchWithAuth('/api/trainers/').catch(() => []) : Promise.resolve([]),
         ]);
         const list = Array.isArray(studRes) ? studRes : (studRes.results || []);
         setStudents(list);
@@ -281,7 +281,7 @@ export default function Attendance() {
       }
     }
     loadPickers();
-  }, []);
+  }, [isAdmin]);
 
   // Update selectedStudentId / selectedTrainerId when URL param changes
   useEffect(() => {
@@ -290,10 +290,12 @@ export default function Attendance() {
     } else {
       const qId = searchParams.get('student_id');
       if (qId) setSelectedStudentId(qId);
-      const tId = searchParams.get('trainer_id');
-      if (tId) setSelectedTrainerId(tId);
+      if (isAdmin) {
+        const tId = searchParams.get('trainer_id');
+        if (tId) setSelectedTrainerId(tId);
+      }
     }
-  }, [id, searchParams]);
+  }, [id, searchParams, isAdmin]);
 
   // 2. Fetch Attendance Data whenever selectedStudentId, selectedTrainerId, or timeframe changes
   useEffect(() => {
@@ -304,7 +306,7 @@ export default function Attendance() {
       try {
         if (selectedStudentId === 'ALL') {
           setActiveStudent(null);
-          const url = selectedTrainerId && selectedTrainerId !== 'ALL'
+          const url = isAdmin && selectedTrainerId && selectedTrainerId !== 'ALL'
             ? `/api/admin/attendance/?timeframe=${timeframe}&trainer_id=${selectedTrainerId}`
             : `/api/admin/attendance/?timeframe=${timeframe}&scope=all`;
           const data = await fetchWithAuth(url);
@@ -396,7 +398,7 @@ export default function Attendance() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--muted)', marginBottom: 4 }}>
-              <Link to="/admin-dashboard" style={{ color: 'inherit', textDecoration: 'none' }}>
+              <Link to={isAdmin ? '/admin-dashboard' : '/mentor-dashboard'} style={{ color: 'inherit', textDecoration: 'none' }}>
                 Dashboard
               </Link>
               <span>/</span>
@@ -408,34 +410,36 @@ export default function Attendance() {
             </p>
           </div>
 
-          {/* SCOPE / STUDENT SELECTOR */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface)', padding: '10px 16px', borderRadius: 14, border: '1px solid var(--line)', boxShadow: 'var(--shadow)' }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>View Scope:</span>
-            <select
-              value={selectedTrainerId}
-              onChange={handleTrainerChange}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 8,
-                border: '1px solid var(--line)',
-                background: 'var(--surface-2)',
-                color: 'var(--ink)',
-                fontSize: 14,
-                fontWeight: 600,
-                cursor: 'pointer',
-                minWidth: 240,
-              }}
-            >
-              <option value="ALL">Entire Academy (All Trainers)</option>
-              <optgroup label="Trainers">
-                {trainers.map((tr) => (
-                  <option key={tr.id} value={tr.id}>
-                    {tr.full_name || tr.name} ({tr.domain_name || tr.domain || 'General'})
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
+          {/* SCOPE / TRAINER SELECTOR (Admin Only) */}
+          {isAdmin && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface)', padding: '10px 16px', borderRadius: 14, border: '1px solid var(--line)', boxShadow: 'var(--shadow)' }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>View Scope:</span>
+              <select
+                value={selectedTrainerId}
+                onChange={handleTrainerChange}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: 8,
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--ink)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  minWidth: 240,
+                }}
+              >
+                <option value="ALL">Entire Academy (All Trainers)</option>
+                <optgroup label="Trainers">
+                  {trainers.map((tr) => (
+                    <option key={tr.id} value={tr.id}>
+                      {tr.full_name || tr.name} ({tr.domain_name || tr.domain || 'General'})
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+          )}
         </div>
 
         {/* ACTIVE SCOPE BANNER (IF INDIVIDUAL STUDENT SELECTED) */}

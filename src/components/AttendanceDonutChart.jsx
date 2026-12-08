@@ -130,18 +130,7 @@ export default function AttendanceDonutChart({
     };
   });
 
-  // Default fallback 6 working days if not provided
-  const displayWeekDays =
-    weekDays.length > 0
-      ? weekDays
-      : [
-          { day: 'Mon', status: 'present', label: 'Present', color: '#16a34a' },
-          { day: 'Tue', status: 'present', label: 'Present', color: '#16a34a' },
-          { day: 'Wed', status: 'present', label: 'Present', color: '#16a34a' },
-          { day: 'Thu', status: 'late', label: 'Late', color: '#d97706' },
-          { day: 'Fri', status: 'present', label: 'Present', color: '#16a34a' },
-          { day: 'Sat', status: 'present', label: 'Present', color: '#16a34a' },
-        ];
+  const displayWeekDays = Array.isArray(weekDays) ? weekDays : [];
 
   return (
     <div
@@ -316,7 +305,7 @@ export default function AttendanceDonutChart({
       )}
 
       {/* 6 WORKING DAYS SCHEDULE STRIP (MON TO SAT) */}
-      {activeTimeframe === 'week' && (
+      {activeTimeframe === 'week' && displayWeekDays.length > 0 && (
         <div
           style={{
             background: 'var(--surface-2)',
