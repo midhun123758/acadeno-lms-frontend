@@ -1470,7 +1470,7 @@ export default function Students() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. John Doe"
+                    placeholder="Enter full name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
@@ -1484,7 +1484,7 @@ export default function Students() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. john.doe"
+                      placeholder="Enter username"
                       value={formData.username}
                       onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                       style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}
@@ -1510,7 +1510,7 @@ export default function Students() {
                   </label>
                   <input
                     type="email"
-                    placeholder="john@example.com"
+                    placeholder="Enter email address"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '1px solid var(--line)' }}

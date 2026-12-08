@@ -939,7 +939,7 @@ export default function Trainers() {
                 <label>Full Name</label>
                 <input
                   className="inp"
-                  placeholder="e.g. Rahul Sharma"
+                  placeholder="Enter full name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -950,7 +950,7 @@ export default function Trainers() {
                 <label>Username</label>
                 <input
                   className="inp"
-                  placeholder="e.g. rahul"
+                  placeholder="Enter username"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   required
@@ -962,7 +962,7 @@ export default function Trainers() {
                 <input
                   className="inp"
                   type="email"
-                  placeholder="e.g. rahul@acadeno.example"
+                  placeholder="Enter email address"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
@@ -974,7 +974,7 @@ export default function Trainers() {
                 <input
                   className="inp"
                   type="password"
-                  placeholder="Leave blank for default (trainer123)"
+                  placeholder="Enter password (optional)"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />
@@ -984,7 +984,7 @@ export default function Trainers() {
                 <label>Designation</label>
                 <input
                   className="inp"
-                  placeholder="e.g. Senior Trainer"
+                  placeholder="Enter designation"
                   value={formData.designation}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                 />
