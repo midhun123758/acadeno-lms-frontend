@@ -932,30 +932,30 @@ export default function Students() {
             }}
           >
             <div style={{ width: '100%', overflowX: 'auto' }}>
-            <table style={{ width: '100%', minWidth: 980, borderCollapse: 'collapse', textAlign: 'left' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)' }}>
                   <th
-                    style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', cursor: 'pointer', verticalAlign: 'middle', minWidth: 220, whiteSpace: 'nowrap' }}
+                    style={{ padding: '11px 12px 11px 16px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', cursor: 'pointer', verticalAlign: 'middle', minWidth: 185, whiteSpace: 'nowrap' }}
                     onClick={() => setSortBy(sortBy === 'name_asc' ? 'name_desc' : 'name_asc')}
                     title="Click to sort by Name"
                   >
                     STUDENT {sortBy === 'name_asc' ? '↑' : sortBy === 'name_desc' ? '↓' : ''}
                   </th>
-                  <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 165, whiteSpace: 'nowrap' }}>COURSE & TRACK</th>
-                  <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 135, whiteSpace: 'nowrap' }}>STATUS</th>
-                  <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 110, whiteSpace: 'nowrap' }}>TRAINER</th>
-                  <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', width: 84, textAlign: 'center', whiteSpace: 'nowrap' }}>RESUME</th>
+                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 135, whiteSpace: 'nowrap' }}>COURSE & TRACK</th>
+                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}>STATUS</th>
+                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 85, whiteSpace: 'nowrap' }}>TRAINER</th>
+                  <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 64, textAlign: 'center', whiteSpace: 'nowrap' }}>RESUME</th>
 
-                  <th style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', width: 110, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
+                  <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 90, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
                   <th
-                    style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', cursor: 'pointer', verticalAlign: 'middle', minWidth: 140, whiteSpace: 'nowrap' }}
+                    style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', cursor: 'pointer', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}
                     onClick={() => setSortBy(sortBy === 'att_desc' ? 'att_asc' : 'att_desc')}
                     title="Click to sort by Attendance Rate"
                   >
                     ATTENDANCE {sortBy === 'att_desc' ? '↓' : sortBy === 'att_asc' ? '↑' : ''}
                   </th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 200, textAlign: 'right', whiteSpace: 'nowrap' }}>ACTION</th>
+                  <th style={{ padding: '11px 16px 11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 145, textAlign: 'right', whiteSpace: 'nowrap' }}>ACTION</th>
                 </tr>
               </thead>
               <tbody>
@@ -976,15 +976,15 @@ export default function Students() {
                       onClick={() => navigate(`/students/${s.id}`)}
                     >
                       {/* STUDENT INFO */}
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <td style={{ padding: '12px 12px 12px 16px', verticalAlign: 'middle' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                           {s.photo_url ? (
                             <img
                               src={s.photo_url}
                               alt={s.full_name}
                               style={{
-                                width: 42,
-                                height: 42,
+                                width: 38,
+                                height: 38,
                                 borderRadius: '50%',
                                 objectFit: 'cover',
                                 border: '2px solid var(--surface-2)',
@@ -1000,23 +1000,23 @@ export default function Students() {
                           <div
                             style={{
                               display: s.photo_url ? 'none' : 'flex',
-                              width: 42,
-                              height: 42,
+                              width: 38,
+                              height: 38,
                               borderRadius: '50%',
                               background: `hsl(${hue}, 80%, 90%)`,
                               color: `hsl(${hue}, 70%, 35%)`,
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontWeight: 700,
-                              fontSize: 14,
+                              fontSize: 13,
                               flexShrink: 0,
                             }}
                           >
                             {s.initials || 'ST'}
                           </div>
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>{s.full_name}</div>
-                            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.3 }}>{s.full_name}</div>
+                            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 165 }}>
                               {s.intern_id} · {s.email || 'No email'}
                             </div>
                           </div>
@@ -1024,21 +1024,21 @@ export default function Students() {
                       </td>
 
                       {/* COURSE & TRACK */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.3 }}>{s.course_name || 'General'}</div>
-                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{s.track || 'Full Stack'}</div>
+                      <td style={{ padding: '12px 10px', verticalAlign: 'middle' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13, lineHeight: 1.3 }}>{s.course_name || 'General'}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>{s.track || 'Full Stack'}</div>
                       </td>
 
                       {/* COURSE STATUS BADGE */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                         <span
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: 5,
-                            padding: '4px 10px',
+                            gap: 4,
+                            padding: '3px 9px',
                             borderRadius: 999,
-                            fontSize: 12,
+                            fontSize: 11.5,
                             fontWeight: 700,
                             textTransform: 'capitalize',
                             whiteSpace: 'nowrap',
@@ -1070,12 +1070,12 @@ export default function Students() {
                       </td>
 
                       {/* TRAINER */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
-                        <span style={{ fontWeight: 600, color: 'var(--accent)', fontSize: 13.5 }}>{s.trainer_name || 'Unassigned'}</span>
+                      <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontWeight: 600, color: 'var(--accent)', fontSize: 13 }}>{s.trainer_name || 'Unassigned'}</span>
                       </td>
 
                       {/* RESUME */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle', textAlign: 'center' }}>
+                      <td style={{ padding: '12px 8px', verticalAlign: 'middle', textAlign: 'center' }}>
                         {s.resume_url || s.resume ? (
                           <a
                             href={s.resume_url || s.resume}
@@ -1087,12 +1087,12 @@ export default function Students() {
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: 5,
-                              height: 28,
-                              padding: '0 10px',
-                              borderRadius: 8,
+                              height: 26,
+                              padding: '0 9px',
+                              borderRadius: 7,
                               background: 'var(--surface-2)',
                               color: 'var(--accent)',
-                              fontSize: 12,
+                              fontSize: 11.5,
                               fontWeight: 600,
                               textDecoration: 'none',
                               border: '1px solid var(--line)',
@@ -1106,15 +1106,15 @@ export default function Students() {
                       </td>
 
                       {/* TODAY'S STATUS */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 8px', verticalAlign: 'middle', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         <span
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            padding: '4px 10px',
+                            padding: '3px 9px',
                             borderRadius: 999,
-                            fontSize: 12,
+                            fontSize: 11.5,
                             fontWeight: 600,
                             textTransform: 'capitalize',
                             background:
@@ -1140,9 +1140,9 @@ export default function Students() {
                       </td>
 
                       {/* ATTENDANCE PROGRESS */}
-                      <td style={{ padding: '14px 14px', verticalAlign: 'middle' }}>
-                        <div style={{ minWidth: 110 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                      <td style={{ padding: '12px 10px', verticalAlign: 'middle' }}>
+                        <div style={{ minWidth: 94 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginBottom: 4 }}>
                             <span style={{ fontWeight: 600, color: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }}>
                               {pct}%
                             </span>
@@ -1150,7 +1150,7 @@ export default function Students() {
                               {att.present_count || 0}/{att.total_sessions || 0}
                             </span>
                           </div>
-                          <div style={{ width: '100%', height: 6, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ width: '100%', height: 5, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
                             <div
                               style={{
                                 width: `${Math.min(pct, 100)}%`,
@@ -1164,17 +1164,17 @@ export default function Students() {
                       </td>
 
                       {/* ACTION */}
-                      <td style={{ padding: '14px 16px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 16px 12px 10px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap' }}>
                         {!isTrainer && s.status === 'pending_verification' ? (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
                               className="btn sm"
                               style={{
-                                height: 32,
-                                padding: '0 12px',
+                                height: 30,
+                                padding: '0 10px',
                                 borderRadius: 8,
-                                fontSize: 12,
+                                fontSize: 11.5,
                                 fontWeight: 600,
                                 background: '#10b981',
                                 color: '#fff',
@@ -1193,10 +1193,10 @@ export default function Students() {
                               type="button"
                               className="btn sm ghost"
                               style={{
-                                height: 32,
-                                padding: '0 10px',
+                                height: 30,
+                                padding: '0 9px',
                                 borderRadius: 8,
-                                fontSize: 12,
+                                fontSize: 11.5,
                                 fontWeight: 600,
                                 color: '#dc2626',
                                 borderColor: '#fecaca',
@@ -1212,16 +1212,16 @@ export default function Students() {
                             </button>
                           </div>
                         ) : isTrainer && s.status === 'pending_verification' ? (
-                          <span style={{ fontSize: 12, color: '#b45309', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                            Awaiting Admin Review
+                          <span title="Awaiting Admin Verification" style={{ fontSize: 11.5, color: '#b45309', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                            Awaiting Review
                           </span>
                         ) : (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
                             <button
                               onClick={() => navigate(`/students/${s.id}`)}
                               style={{
-                                height: 32,
-                                padding: '0 14px',
+                                height: 30,
+                                padding: '0 12px',
                                 borderRadius: 8,
                                 fontSize: 12,
                                 fontWeight: 600,
@@ -1245,8 +1245,8 @@ export default function Students() {
                                 onClick={() => handleRemoveStudent(s.id, s.full_name || s.name)}
                                 title="Remove student"
                                 style={{
-                                  width: 32,
-                                  height: 32,
+                                  width: 30,
+                                  height: 30,
                                   padding: 0,
                                   borderRadius: 8,
                                   color: '#dc2626',
