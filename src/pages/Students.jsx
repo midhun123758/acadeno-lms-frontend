@@ -945,7 +945,6 @@ export default function Students() {
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 135, whiteSpace: 'nowrap' }}>COURSE & TRACK</th>
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}>STATUS</th>
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 85, whiteSpace: 'nowrap' }}>TRAINER</th>
-                  <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 64, textAlign: 'center', whiteSpace: 'nowrap' }}>RESUME</th>
 
                   <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 90, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
                   <th
@@ -1072,37 +1071,6 @@ export default function Students() {
                       {/* TRAINER */}
                       <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                         <span style={{ fontWeight: 600, color: 'var(--accent)', fontSize: 13 }}>{s.trainer_name || 'Unassigned'}</span>
-                      </td>
-
-                      {/* RESUME */}
-                      <td style={{ padding: '12px 8px', verticalAlign: 'middle', textAlign: 'center' }}>
-                        {s.resume_url || s.resume ? (
-                          <a
-                            href={s.resume_url || s.resume}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 5,
-                              height: 26,
-                              padding: '0 9px',
-                              borderRadius: 7,
-                              background: 'var(--surface-2)',
-                              color: 'var(--accent)',
-                              fontSize: 11.5,
-                              fontWeight: 600,
-                              textDecoration: 'none',
-                              border: '1px solid var(--line)',
-                            }}
-                          >
-                            CV
-                          </a>
-                        ) : (
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>—</span>
-                        )}
                       </td>
 
                       {/* TODAY'S STATUS */}
@@ -1238,28 +1206,6 @@ export default function Students() {
                             >
                               Profile →
                             </button>
-                            {!isTrainer && (
-                              <button
-                                type="button"
-                                className="btn sm ghost"
-                                onClick={() => handleRemoveStudent(s.id, s.full_name || s.name)}
-                                title="Remove student"
-                                style={{
-                                  width: 30,
-                                  height: 30,
-                                  padding: 0,
-                                  borderRadius: 8,
-                                  color: '#dc2626',
-                                  borderColor: '#fecaca',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            )}
                           </div>
                         )}
                       </td>
