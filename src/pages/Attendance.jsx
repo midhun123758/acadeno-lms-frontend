@@ -33,7 +33,7 @@ export default function Attendance() {
   const [error, setError] = useState('');
   const [students, setStudents] = useState([]);
   const [selectedStudentId, setSelectedStudentId] = useState(id || searchParams.get('student_id') || 'ALL');
-  const [timeframe, setTimeframe] = useState('week'); // Default to 1 week (6 working days)!
+  const [timeframe, setTimeframe] = useState('all');
 
   // Overall or Student Attendance Report
   const [report, setReport] = useState({
