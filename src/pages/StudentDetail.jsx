@@ -831,35 +831,37 @@ export default function StudentDetail() {
           )}
         </div>
 
-        {/* NAVIGATION TABS (PLACED CONVENIENTLY AT TOP) */}
-        <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--line)', paddingBottom: 2, flexWrap: 'wrap' }}>
-          {[
-            { id: 'attendance', label: `Attendance History (${allAtt.length})` },
-            { id: 'syllabus', label: `Syllabus & Modules (${modules.length})` },
-            { id: 'academic', label: 'Academic & Batch Details' },
-            { id: 'mocks', label: `Performance & Evaluation (${mocks.length})` },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              style={{
-                padding: '10px 20px',
-                border: 'none',
-                background: 'none',
-                borderBottom: activeTab === t.id ? '2px solid var(--accent)' : '2px solid transparent',
-                color: activeTab === t.id ? 'var(--accent)' : 'var(--muted)',
-                fontWeight: activeTab === t.id ? 700 : 500,
-                fontSize: 14,
-                cursor: 'pointer',
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* NAVIGATION TABS (ONLY SHOWN ONCE STUDENT IS VERIFIED/ENROLLED) */}
+        {student.status !== 'pending_verification' && (
+          <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--line)', paddingBottom: 2, flexWrap: 'wrap' }}>
+            {[
+              { id: 'attendance', label: `Attendance History (${allAtt.length})` },
+              { id: 'syllabus', label: `Syllabus & Modules (${modules.length})` },
+              { id: 'academic', label: 'Academic & Batch Details' },
+              { id: 'mocks', label: `Performance & Evaluation (${mocks.length})` },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                style={{
+                  padding: '10px 20px',
+                  border: 'none',
+                  background: 'none',
+                  borderBottom: activeTab === t.id ? '2px solid var(--accent)' : '2px solid transparent',
+                  color: activeTab === t.id ? 'var(--accent)' : 'var(--muted)',
+                  fontWeight: activeTab === t.id ? 700 : 500,
+                  fontSize: 14,
+                  cursor: 'pointer',
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {/* HERO PROFILE CARD: ONLY SHOWN ON THE ATTENDANCE TAB */}
-        {activeTab === 'attendance' && (
+        {/* HERO PROFILE CARD */}
+        {(activeTab === 'attendance' || student.status === 'pending_verification') && (
           <div
             style={{
               background: 'var(--surface)',
@@ -1299,8 +1301,8 @@ export default function StudentDetail() {
           </div>
         )}
 
-        {/* 4 HIGH-LEVEL KPI METRICS: ONLY DISPLAYED ON ATTENDANCE TAB */}
-        {activeTab === 'attendance' && (
+        {/* 4 HIGH-LEVEL KPI METRICS: ONLY DISPLAYED ON ATTENDANCE TAB FOR VERIFIED STUDENTS */}
+        {activeTab === 'attendance' && student.status !== 'pending_verification' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
             {/* 1. ATTENDANCE RATE */}
             <div style={{ background: 'var(--surface)', padding: 20, borderRadius: 16, border: '1px solid var(--line)' }}>
@@ -1417,7 +1419,7 @@ export default function StudentDetail() {
 
 
         {/* TAB CONTENT: 1. ATTENDANCE HISTORY & ROUND GRAPH */}
-        {activeTab === 'attendance' && (
+        {activeTab === 'attendance' && student.status !== 'pending_verification' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             {/* 4-COLOR INTERACTIVE ROUND GRAPH (DEFAULT 1 WEEK, 6 DAYS) */}
             <AttendanceDonutChart
