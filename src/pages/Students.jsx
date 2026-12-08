@@ -944,7 +944,9 @@ export default function Students() {
                   </th>
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 135, whiteSpace: 'nowrap' }}>COURSE & TRACK</th>
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}>STATUS</th>
-                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 85, whiteSpace: 'nowrap' }}>TRAINER</th>
+                  {!isTrainer && (
+                    <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 85, whiteSpace: 'nowrap' }}>TRAINER</th>
+                  )}
 
                   <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 90, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
                   <th
@@ -1068,10 +1070,12 @@ export default function Students() {
                         </span>
                       </td>
 
-                      {/* TRAINER */}
-                      <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
-                        <span style={{ fontWeight: 600, color: 'var(--accent)', fontSize: 13 }}>{s.trainer_name || 'Unassigned'}</span>
-                      </td>
+                      {/* TRAINER (Admin Only) */}
+                      {!isTrainer && (
+                        <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                          <span style={{ fontWeight: 600, color: 'var(--accent)', fontSize: 13 }}>{s.trainer_name || 'Unassigned'}</span>
+                        </td>
+                      )}
 
                       {/* TODAY'S STATUS */}
                       <td style={{ padding: '12px 8px', verticalAlign: 'middle', textAlign: 'center', whiteSpace: 'nowrap' }}>
