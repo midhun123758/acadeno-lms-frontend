@@ -2216,11 +2216,13 @@ export default function StudentDetail() {
               <h2 style={{ fontSize: 16, marginBottom: 16, color: 'var(--ink)' }}>Milestones & Syllabus Progress</h2>
               <div style={{ textAlign: 'center', padding: '20px 0' }}>
                 <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--accent)', fontFamily: 'var(--f-display)' }}>
-                  {Math.round(student.progress_percent || 0)}%
+                  {modules.length > 0 ? Math.round((modules.filter((m) => m.is_done).length / modules.length) * 100) : 0}%
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>Total modules completed</div>
+                <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
+                  {modules.filter((m) => m.is_done).length} of {modules.length} modules completed
+                </div>
                 <div style={{ width: '80%', height: 8, background: 'var(--surface-2)', borderRadius: 4, margin: '16px auto 0', overflow: 'hidden' }}>
-                  <div style={{ width: `${Math.min(student.progress_percent || 0, 100)}%`, height: '100%', background: 'var(--accent)' }} />
+                  <div style={{ width: `${modules.length > 0 ? Math.min(Math.round((modules.filter((m) => m.is_done).length / modules.length) * 100), 100) : 0}%`, height: '100%', background: 'var(--accent)' }} />
                 </div>
               </div>
             </div>
