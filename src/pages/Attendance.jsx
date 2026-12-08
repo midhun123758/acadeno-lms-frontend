@@ -32,7 +32,9 @@ export default function Attendance() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [students, setStudents] = useState([]);
+  const [trainers, setTrainers] = useState([]);
   const [selectedStudentId, setSelectedStudentId] = useState(id || searchParams.get('student_id') || 'ALL');
+  const [selectedTrainerId, setSelectedTrainerId] = useState(searchParams.get('trainer_id') || 'ALL');
   const [timeframe, setTimeframe] = useState('all');
 
   // Overall or Student Attendance Report
@@ -262,31 +264,38 @@ export default function Attendance() {
     }
   };
 
-  // 1. Load list of students for the picker
+  // 1. Load list of students & trainers for the scope picker
   useEffect(() => {
-    async function loadStudents() {
+    async function loadPickers() {
       try {
-        const data = await fetchWithAuth('/api/students/');
-        const list = Array.isArray(data) ? data : (data.results || []);
+        const [studRes, trRes] = await Promise.all([
+          fetchWithAuth('/api/students/'),
+          fetchWithAuth('/api/trainers/').catch(() => []),
+        ]);
+        const list = Array.isArray(studRes) ? studRes : (studRes.results || []);
         setStudents(list);
+        const trList = Array.isArray(trRes) ? trRes : (trRes?.results || []);
+        setTrainers(trList);
       } catch (err) {
-        console.error('Failed to load students for picker:', err);
+        console.error('Failed to load students/trainers for picker:', err);
       }
     }
-    loadStudents();
+    loadPickers();
   }, []);
 
-  // Update selectedStudentId when URL param changes
+  // Update selectedStudentId / selectedTrainerId when URL param changes
   useEffect(() => {
     if (id) {
       setSelectedStudentId(id);
     } else {
       const qId = searchParams.get('student_id');
       if (qId) setSelectedStudentId(qId);
+      const tId = searchParams.get('trainer_id');
+      if (tId) setSelectedTrainerId(tId);
     }
   }, [id, searchParams]);
 
-  // 2. Fetch Attendance Data whenever selectedStudentId or timeframe changes
+  // 2. Fetch Attendance Data whenever selectedStudentId, selectedTrainerId, or timeframe changes
   useEffect(() => {
     async function fetchAttendanceData() {
       const isSilentRefresh = reloadTrigger > 0 && report.records?.length >= 0 && !loading;
@@ -295,8 +304,10 @@ export default function Attendance() {
       try {
         if (selectedStudentId === 'ALL') {
           setActiveStudent(null);
-          // Fetch aggregate overall academy attendance
-          const data = await fetchWithAuth(`/api/admin/attendance/?timeframe=${timeframe}&scope=all`);
+          const url = selectedTrainerId && selectedTrainerId !== 'ALL'
+            ? `/api/admin/attendance/?timeframe=${timeframe}&trainer_id=${selectedTrainerId}`
+            : `/api/admin/attendance/?timeframe=${timeframe}&scope=all`;
+          const data = await fetchWithAuth(url);
           setReport(data);
         } else {
           // Find student in local list or fetch student detail
@@ -324,15 +335,17 @@ export default function Attendance() {
     }
 
     fetchAttendanceData();
-  }, [selectedStudentId, timeframe, students, reloadTrigger]);
+  }, [selectedStudentId, selectedTrainerId, timeframe, students, reloadTrigger]);
 
-  const handleStudentChange = (e) => {
+  const handleTrainerChange = (e) => {
     const val = e.target.value;
-    setSelectedStudentId(val);
+    setSelectedTrainerId(val);
+    setSelectedStudentId('ALL');
+    setRosterPage(1);
     if (val === 'ALL') {
       setSearchParams({});
     } else {
-      setSearchParams({ student_id: val });
+      setSearchParams({ trainer_id: val });
     }
   };
 
@@ -399,8 +412,8 @@ export default function Attendance() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface)', padding: '10px 16px', borderRadius: 14, border: '1px solid var(--line)', boxShadow: 'var(--shadow)' }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>View Scope:</span>
             <select
-              value={selectedStudentId}
-              onChange={handleStudentChange}
+              value={selectedTrainerId}
+              onChange={handleTrainerChange}
               style={{
                 padding: '8px 14px',
                 borderRadius: 8,
@@ -413,11 +426,11 @@ export default function Attendance() {
                 minWidth: 240,
               }}
             >
-              <option value="ALL">Entire Academy (All Students)</option>
-              <optgroup label="Individual Students">
-                {students.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.name || st.full_name} ({st.course_name || 'General'})
+              <option value="ALL">Entire Academy (All Trainers)</option>
+              <optgroup label="Trainers">
+                {trainers.map((tr) => (
+                  <option key={tr.id} value={tr.id}>
+                    {tr.full_name || tr.name} ({tr.domain_name || tr.domain || 'General'})
                   </option>
                 ))}
               </optgroup>
@@ -742,6 +755,11 @@ export default function Attendance() {
             </div>
           ) : (() => {
             const filteredRosterRecords = (rosterData?.records || []).filter((s) => {
+              if (selectedTrainerId && selectedTrainerId !== 'ALL') {
+                const matchedStud = students.find((st) => String(st.id) === String(s.student_id));
+                const studTrainerId = s.trainer_id || matchedStud?.trainer_id || matchedStud?.trainer;
+                if (String(studTrainerId) !== String(selectedTrainerId)) return false;
+              }
               const st = (s.status || '').toLowerCase();
               if (rosterFilter === 'present' && !(st === 'present' || st === 'p')) return false;
               if (rosterFilter === 'late' && !(st === 'late' || st === 'l')) return false;
