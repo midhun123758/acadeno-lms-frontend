@@ -1165,30 +1165,32 @@ export default function StudentDetail() {
                     )}
                   </div>
 
-                  {/* PLACEMENT BADGE */}
-                  <div
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: 20,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      textTransform: 'capitalize',
-                      background:
-                        student.placement_status === 'placed'
-                          ? 'var(--ok-bg)'
-                          : student.placement_status === 'in_training'
-                          ? 'var(--surface-2)'
-                          : 'var(--warn-bg)',
-                      color:
-                        student.placement_status === 'placed'
-                          ? 'var(--ok)'
-                          : student.placement_status === 'in_training'
-                          ? 'var(--ink)'
-                          : 'var(--warn)',
-                    }}
-                  >
-                    Placement: {student.placement_status ? student.placement_status.replace('_', ' ') : 'In Training'}
-                  </div>
+                  {/* PLACEMENT BADGE (Only shown after verification) */}
+                  {student.status !== 'pending_verification' && (
+                    <div
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: 20,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                        background:
+                          student.placement_status === 'placed'
+                            ? 'var(--ok-bg)'
+                            : student.placement_status === 'in_training'
+                            ? 'var(--surface-2)'
+                            : 'var(--warn-bg)',
+                        color:
+                          student.placement_status === 'placed'
+                            ? 'var(--ok)'
+                            : student.placement_status === 'in_training'
+                            ? 'var(--ink)'
+                            : 'var(--warn)',
+                      }}
+                    >
+                      Placement: {student.placement_status ? student.placement_status.replace('_', ' ') : 'In Training'}
+                    </div>
+                  )}
                 </div>
               </div>
 
