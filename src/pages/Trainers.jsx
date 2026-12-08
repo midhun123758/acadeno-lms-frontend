@@ -320,8 +320,8 @@ export default function Trainers() {
                 </button>
               </div>
               <div>
-                <h1 style={{ margin: 0, fontSize: 24 }}>{t.full_name}</h1>
-                {t.designation && <p className="muted" style={{ margin: '4px 0 8px' }}>{t.designation}</p>}
+                <h1 style={{ margin: 0, fontSize: 20 }}>{t.full_name}</h1>
+                {t.designation && <p className="muted" style={{ margin: '3px 0 6px', fontSize: 13.5 }}>{t.designation}</p>}
                 <span className="pill">{t.domain_name || 'General'}</span>
               </div>
             </div>
@@ -353,28 +353,28 @@ export default function Trainers() {
           <div className="metrics" style={{ margin: 0 }}>
             <div className="metric">
               <span className="l">Time in company</span>
-              <b className="n" style={{ fontSize: 20 }}>{tenure ? tenure.shortLabel : '—'}</b>
+              <b className="n" style={{ fontSize: 17 }}>{tenure ? tenure.shortLabel : '—'}</b>
             </div>
             <div className="metric">
               <span className="l">Total days</span>
-              <b className="n">{tenure ? tenure.totalDays : '—'}</b>
+              <b className="n" style={{ fontSize: 17 }}>{tenure ? tenure.totalDays : '—'}</b>
             </div>
             <div className="metric">
               <span className="l">Students handled</span>
-              <b className="n">{students.length}</b>
+              <b className="n" style={{ fontSize: 17 }}>{students.length}</b>
             </div>
             <div className="metric">
               <span className="l">Experience</span>
-              <b className="n" style={{ fontSize: 20 }}>{t.experience ? `${t.experience} yrs` : '—'}</b>
+              <b className="n" style={{ fontSize: 17 }}>{t.experience ? `${t.experience} yrs` : '—'}</b>
             </div>
           </div>
 
           {/* Full-Width Trainer Details Card */}
-          <section className="card" style={{ padding: '20px 24px' }}>
-            <div className="cardhead" style={{ marginBottom: 14 }}>
-              <h2>Trainer Details</h2>
+          <section className="card" style={{ padding: '18px 22px' }}>
+            <div className="cardhead" style={{ marginBottom: 12 }}>
+              <h2 style={{ fontSize: 16 }}>Trainer Details</h2>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, fontSize: 13.5 }}>
               <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
                 <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Designation</div>
                 <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
@@ -478,7 +478,7 @@ export default function Trainers() {
           {/* Students Handled Card */}
           <section className="card">
             <div className="cardhead">
-              <h2>Students handled</h2>
+              <h2 style={{ fontSize: 16 }}>Students handled</h2>
               <span className="pill">
                 {students.length} in {t.domain_name || 'General'}
               </span>
