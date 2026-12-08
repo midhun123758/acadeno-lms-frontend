@@ -300,10 +300,10 @@ export default function Trainers() {
           <span>Trainers</span>
         </button>
 
-        <div className="pgrid">
-          {/* Left Profile Sidebar */}
-          <section className="card pf">
-            <div className="pf-top">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* Full-Width Trainer Header Card */}
+          <section className="card" style={{ padding: '22px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
               <div className="phwrap">
                 <span className="av huge" style={{ '--h': t.hue || 262 }}>
                   {t.initials}
@@ -319,37 +319,65 @@ export default function Trainers() {
                   </svg>
                 </button>
               </div>
-
-              <h1>{t.full_name}</h1>
-              {t.designation && <p className="muted">{t.designation}</p>}
-              <span className="pill">{t.domain_name || 'General'}</span>
-
-              <div className="pf-actions">
-                <Link to="/mentor-dashboard" className="btn sm">
-                  Open workspace
-                </Link>
-                <button className="btn ghost sm" onClick={() => setShowEditModal(true)}>
-                  Edit profile
-                </button>
-                <button className="btn ghost sm" onClick={() => setShowPinModal(true)}>
-                  {t.pin ? 'Change login PIN' : 'Set login PIN'}
-                </button>
-                <button className="btn ghost sm" onClick={() => { setNewPassword(''); setShowPasswordModal(true); }}>
-                  Change password
-                </button>
-              </div>
-
-              {/* Hidden file input representation */}
-              <div style={{ display: 'none' }}>
-                <input type="file" id="photo-in" />
-                <span>No file chosen</span>
+              <div>
+                <h1 style={{ margin: 0, fontSize: 24 }}>{t.full_name}</h1>
+                {t.designation && <p className="muted" style={{ margin: '4px 0 8px' }}>{t.designation}</p>}
+                <span className="pill">{t.domain_name || 'General'}</span>
               </div>
             </div>
 
-            <div className="kv wide">
-              <div className="r">
-                <span className="k">Designation</span>
-                <span className="v">
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <Link to="/mentor-dashboard" className="btn sm">
+                Open workspace
+              </Link>
+              <button className="btn ghost sm" onClick={() => setShowEditModal(true)}>
+                Edit profile
+              </button>
+              <button className="btn ghost sm" onClick={() => setShowPinModal(true)}>
+                {t.pin ? 'Change login PIN' : 'Set login PIN'}
+              </button>
+              <button className="btn ghost sm" onClick={() => { setNewPassword(''); setShowPasswordModal(true); }}>
+                Change password
+              </button>
+              <button
+                className="btn ghost sm"
+                style={{ color: 'var(--bad)' }}
+                onClick={() => handleDelete(t.id, t.full_name)}
+              >
+                Delete trainer
+              </button>
+            </div>
+          </section>
+
+          {/* Top Metric Stats */}
+          <div className="metrics" style={{ margin: 0 }}>
+            <div className="metric">
+              <span className="l">Time in company</span>
+              <b className="n" style={{ fontSize: 20 }}>{tenure ? tenure.shortLabel : '—'}</b>
+            </div>
+            <div className="metric">
+              <span className="l">Total days</span>
+              <b className="n">{tenure ? tenure.totalDays : '—'}</b>
+            </div>
+            <div className="metric">
+              <span className="l">Students handled</span>
+              <b className="n">{students.length}</b>
+            </div>
+            <div className="metric">
+              <span className="l">Experience</span>
+              <b className="n" style={{ fontSize: 20 }}>{t.experience ? `${t.experience} yrs` : '—'}</b>
+            </div>
+          </div>
+
+          {/* Full-Width Trainer Details Card */}
+          <section className="card" style={{ padding: '20px 24px' }}>
+            <div className="cardhead" style={{ marginBottom: 14 }}>
+              <h2>Trainer Details</h2>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+              <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Designation</div>
+                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
                   {t.designation ? (
                     t.designation
                   ) : (
@@ -357,55 +385,56 @@ export default function Trainers() {
                       Add designation
                     </button>
                   )}
-                </span>
+                </div>
               </div>
 
-              <div className="r">
-                <span className="k">Company mail</span>
-                <span className="v">
-                  {t.email ? (
-                    t.email
-                  ) : (
-                    <button className="addlink" onClick={() => setShowEditModal(true)}>
-                      Add company mail
+              <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Company Mail</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 600, color: 'var(--ink)', wordBreak: 'break-all' }}>
+                    {t.email ? (
+                      t.email
+                    ) : (
+                      <button className="addlink" onClick={() => setShowEditModal(true)}>
+                        Add company mail
+                      </button>
+                    )}
+                  </span>
+                  {t.email && (
+                    <button
+                      className="minibtn"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(t.email);
+                        alert('Copied ' + t.email);
+                      }}
+                    >
+                      Copy
                     </button>
                   )}
-                </span>
-                {t.email && (
-                  <button
-                    className="minibtn"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(t.email);
-                      alert('Copied ' + t.email);
-                    }}
-                  >
-                    Copy
-                  </button>
-                )}
+                </div>
               </div>
 
-              <div className="r">
-                <span className="k">Joined</span>
-                <span className="v wrap">
+              <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Joined & Tenure</div>
+                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
                   {t.joined ? (
                     <>
                       {t.joined}
-                      <br />
-                      <span className="small muted">
+                      <div className="small muted" style={{ marginTop: 2 }}>
                         {tenure ? `${tenure.label} (${tenure.totalDays} days)` : 'Active with company'}
-                      </span>
+                      </div>
                     </>
                   ) : (
                     <button className="addlink" onClick={() => setShowEditModal(true)}>
                       Add join date
                     </button>
                   )}
-                </span>
+                </div>
               </div>
 
-              <div className="r">
-                <span className="k">Phone</span>
-                <span className="v">
+              <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Phone</div>
+                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
                   {t.phone ? (
                     t.phone
                   ) : (
@@ -413,12 +442,12 @@ export default function Trainers() {
                       Add phone
                     </button>
                   )}
-                </span>
+                </div>
               </div>
 
-              <div className="r">
-                <span className="k">Experience</span>
-                <span className="v">
+              <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div className="small muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>Experience</div>
+                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
                   {t.experience ? (
                     <button
                       className="addlink"
@@ -441,82 +470,46 @@ export default function Trainers() {
                       Add experience
                     </button>
                   )}
-                </span>
+                </div>
               </div>
-            </div>
-
-            <div className="kv">
-              <button
-                className="iconbtn"
-                style={{ alignSelf: 'flex-start', color: 'var(--bad)', display: 'flex', gap: '6px' }}
-                onClick={() => handleDelete(t.id, t.full_name)}
-              >
-                <svg className="i" viewBox="0 0 24 24">
-                  <path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6" />
-                </svg>
-                <span>Delete trainer</span>
-              </button>
             </div>
           </section>
 
-          {/* Right Main Content */}
-          <div className="pmain">
-            {/* Top Metric Stats */}
-            <div className="metrics" style={{ margin: 0 }}>
-              <div className="metric">
-                <span className="l">Time in company</span>
-                <b className="n" style={{ fontSize: 20 }}>{tenure ? tenure.shortLabel : '—'}</b>
-              </div>
-              <div className="metric">
-                <span className="l">Total days</span>
-                <b className="n">{tenure ? tenure.totalDays : '—'}</b>
-              </div>
-              <div className="metric">
-                <span className="l">Students handled</span>
-                <b className="n">{students.length}</b>
-              </div>
-              <div className="metric">
-                <span className="l">Experience</span>
-                <b className="n" style={{ fontSize: 20 }}>{t.experience ? `${t.experience} yrs` : '—'}</b>
-              </div>
+          {/* Students Handled Card */}
+          <section className="card">
+            <div className="cardhead">
+              <h2>Students handled</h2>
+              <span className="pill">
+                {students.length} in {t.domain_name || 'General'}
+              </span>
             </div>
 
-            {/* Students Handled Card */}
-            <section className="card">
-              <div className="cardhead">
-                <h2>Students handled</h2>
-                <span className="pill">
-                  {students.length} in {t.domain_name || 'General'}
-                </span>
+            {students.length > 0 ? (
+              <div className="sgrid">
+                {students.map((s) => (
+                  <button
+                    type="button"
+                    className="sbtn"
+                    key={s.id}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => navigate(`/students/${s.id}`)}
+                  >
+                    <span className="av sm" style={{ '--h': 285 }}>
+                      {s.initials}
+                    </span>
+                    <span className="tx">
+                      <b>{s.name}</b>
+                      <span>{s.track || s.domain_name}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
-
-              {students.length > 0 ? (
-                <div className="sgrid">
-                  {students.map((s) => (
-                    <button
-                      type="button"
-                      className="sbtn"
-                      key={s.id}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => navigate(`/students/${s.id}`)}
-                    >
-                      <span className="av sm" style={{ '--h': 285 }}>
-                        {s.initials}
-                      </span>
-                      <span className="tx">
-                        <b>{s.name}</b>
-                        <span>{s.track || s.domain_name}</span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty" style={{ padding: '22px 8px' }}>
-                  No students are enrolled in this course yet.
-                </div>
-              )}
-            </section>
-          </div>
+            ) : (
+              <div className="empty" style={{ padding: '22px 8px' }}>
+                No students are enrolled in this course yet.
+              </div>
+            )}
+          </section>
         </div>
 
         {/* Change PIN Modal */}
