@@ -65,6 +65,25 @@ export default function StudentDetail() {
     }
   };
 
+  const handleVerifyStudent = async (action) => {
+    const label = action === 'approve' ? 'verify and enroll' : 'reject';
+    if (!window.confirm(`Are you sure you want to ${label} ${student?.full_name || student?.name || 'this student'}?`)) return;
+    try {
+      setUpdatingStatus(true);
+      const res = await fetchWithAuth(`/api/students/${id}/verify/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      alert(res.message || 'Student verification updated.');
+      loadStudentDetail();
+    } catch (err) {
+      alert(err.message || 'Failed to update verification status');
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
   // Edit Modal State
   const [showEditModal, setShowEditModal] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -907,7 +926,11 @@ export default function StudentDetail() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.4px',
                   background:
-                    student.status === 'completed'
+                    student.status === 'pending_verification'
+                      ? '#d97706'
+                      : student.status === 'blacklisted'
+                      ? '#1f2937'
+                      : student.status === 'completed'
                       ? 'var(--ok)'
                       : student.status === 'pending' || student.status === 'on_hold'
                       ? 'var(--warn)'
@@ -918,7 +941,11 @@ export default function StudentDetail() {
                   boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
                 }}
               >
-                {student.status === 'completed'
+                {student.status === 'pending_verification'
+                  ? 'Pending Verification'
+                  : student.status === 'blacklisted'
+                  ? 'Closed'
+                  : student.status === 'completed'
                   ? 'Completed'
                   : student.status === 'pending'
                   ? 'Pending'
@@ -1002,7 +1029,7 @@ export default function StudentDetail() {
                       </select>
                     ) : (
                       <span
-                        title="Admin view-only: Status is managed by the Trainer"
+                        title={student.status === 'pending_verification' ? 'Awaiting Admin Verification' : 'Admin view-only: Status is managed by the Trainer'}
                         style={{
                           padding: '6px 12px',
                           borderRadius: 14,
@@ -1010,7 +1037,9 @@ export default function StudentDetail() {
                           fontWeight: 700,
                           textTransform: 'capitalize',
                           background:
-                            student.status === 'completed'
+                            student.status === 'pending_verification'
+                              ? '#fffbeb'
+                              : student.status === 'completed'
                               ? '#dcfce7'
                               : student.status === 'pending' || student.status === 'on_hold'
                               ? '#fef9c3'
@@ -1018,24 +1047,72 @@ export default function StudentDetail() {
                               ? '#fee2e2'
                               : 'var(--accent-soft)',
                           color:
-                            student.status === 'completed'
+                            student.status === 'pending_verification'
+                              ? '#b45309'
+                              : student.status === 'completed'
                               ? '#15803d'
                               : student.status === 'pending' || student.status === 'on_hold'
                               ? '#a16207'
                               : student.status === 'dropped'
                               ? '#b91c1c'
                               : 'var(--accent-2)',
-                          border: '1px solid var(--line)',
+                          border: student.status === 'pending_verification' ? '1px solid #fcd34d' : '1px solid var(--line)',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 4,
                         }}
                       >
-                        ● {student.status === 'active' ? 'In Progress' : student.status || 'In Progress'}
-                        <span style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 500 }}>(Trainer Managed)</span>
+                        ● {student.status === 'pending_verification'
+                          ? 'Pending Verification'
+                          : student.status === 'blacklisted'
+                          ? 'Closed Course'
+                          : student.status === 'active'
+                          ? 'In Progress'
+                          : (student.status || 'In Progress')}
+                        {student.status !== 'pending_verification' && (
+                          <span style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 500 }}>(Trainer Managed)</span>
+                        )}
                       </span>
                     )}
-                    {student.status !== 'blacklisted' && (isTrainer || user?.is_staff || user?.is_superuser || (user?.role || '').toUpperCase() === 'ADMIN') && (
+                    {student.status === 'pending_verification' && (user?.is_staff || user?.is_superuser || (user?.role || '').toUpperCase() === 'ADMIN') && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleVerifyStudent('approve')}
+                          disabled={updatingStatus}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: 14,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            background: '#10b981',
+                            color: '#fff',
+                            border: 'none',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {updatingStatus ? 'Processing...' : 'Verify & Enroll'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleVerifyStudent('reject')}
+                          disabled={updatingStatus}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 14,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            background: '#fee2e2',
+                            color: '#dc2626',
+                            border: '1px solid #fecaca',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {student.status !== 'blacklisted' && student.status !== 'pending_verification' && (isTrainer || user?.is_staff || user?.is_superuser || (user?.role || '').toUpperCase() === 'ADMIN') && (
                       <button
                         type="button"
                         onClick={() => {
