@@ -60,6 +60,7 @@ export default function Attendance() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [recordDateFilter, setRecordDateFilter] = useState('');
+  const [dateRecords, setDateRecords] = useState(null);
 
   // Day-to-Day Attendance Marking Field State
   const [reloadTrigger, setReloadTrigger] = useState(0);
@@ -356,8 +357,40 @@ export default function Attendance() {
     setSearchParams({ student_id: String(studentId) });
   };
 
+  // 2b. Fetch exact records when a specific date is picked in Search Attendance Records
+  useEffect(() => {
+    if (!recordDateFilter) {
+      setDateRecords(null);
+      return;
+    }
+    let cancelled = false;
+    async function fetchDateRecords() {
+      try {
+        let url = `/api/admin/attendance/?timeframe=date&date=${encodeURIComponent(recordDateFilter)}`;
+        if (selectedStudentId !== 'ALL') {
+          url += `&student_id=${encodeURIComponent(selectedStudentId)}`;
+        } else if (isAdmin && selectedTrainerId && selectedTrainerId !== 'ALL') {
+          url += `&trainer_id=${encodeURIComponent(selectedTrainerId)}`;
+        } else {
+          url += '&scope=all';
+        }
+        const data = await fetchWithAuth(url);
+        if (!cancelled) {
+          setDateRecords(Array.isArray(data?.records) ? data.records : []);
+        }
+      } catch {
+        if (!cancelled) setDateRecords(null);
+      }
+    }
+    fetchDateRecords();
+    return () => {
+      cancelled = true;
+    };
+  }, [recordDateFilter, selectedStudentId, selectedTrainerId, isAdmin, reloadTrigger]);
+
   // Filtered session records
-  const filteredRecords = (report.records || []).filter((r) => {
+  const sourceRecords = recordDateFilter && dateRecords !== null ? dateRecords : (report.records || []);
+  const filteredRecords = sourceRecords.filter((r) => {
     const matchesStatus =
       statusFilter === 'ALL' ||
       (statusFilter === 'present' && ['present', 'P'].includes(r.status)) ||
