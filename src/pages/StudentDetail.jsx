@@ -984,7 +984,7 @@ export default function StudentDetail() {
                   {/* TRAINER COURSE STATUS SELECTOR (TRAINER EDITABLE, ADMIN VIEW-ONLY) */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>Course Status:</span>
-                    {isTrainer ? (
+                    {isTrainer && student.status !== 'pending_verification' ? (
                       <select
                         value={student.status || 'active'}
                         disabled={updatingStatus}
@@ -1276,23 +1276,55 @@ export default function StudentDetail() {
           </div>
         )}
 
+        {student.status === 'pending_verification' && (
+          <div
+            style={{
+              background: '#fffbeb',
+              border: '1px solid #fcd34d',
+              color: '#92400e',
+              padding: '12px 16px',
+              borderRadius: 12,
+              fontSize: 13.5,
+              fontWeight: 500,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 10,
+            }}
+          >
+            <span>
+              <b>Pending Admin Verification:</b> This student will be officially enrolled and eligible for attendance &amp; course tracking after Admin approval.
+            </span>
+          </div>
+        )}
+
         {/* 4 HIGH-LEVEL KPI METRICS: ONLY DISPLAYED ON ATTENDANCE TAB */}
         {activeTab === 'attendance' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
             {/* 1. ATTENDANCE RATE */}
             <div style={{ background: 'var(--surface)', padding: 20, borderRadius: 16, border: '1px solid var(--line)' }}>
               <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Overall Attendance</span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-                <b style={{ fontSize: 30, color: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)', fontFamily: 'var(--f-display)' }}>
-                  {pct}%
-                </b>
-                <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-                  ({logPresent} / {allAtt.length || 0} sessions)
-                </span>
-              </div>
-              <div style={{ width: '100%', height: 6, background: 'var(--surface-2)', borderRadius: 3, marginTop: 8, overflow: 'hidden' }}>
-                <div style={{ width: `${Math.min(pct, 100)}%`, height: '100%', background: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }} />
-              </div>
+              {student.status === 'pending_verification' ? (
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
+                  <b style={{ fontSize: 22, color: '#b45309', fontFamily: 'var(--f-display)' }}>—</b>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>Not enrolled yet</span>
+                </div>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+                    <b style={{ fontSize: 30, color: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)', fontFamily: 'var(--f-display)' }}>
+                      {pct}%
+                    </b>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      ({logPresent} / {allAtt.length || 0} sessions)
+                    </span>
+                  </div>
+                  <div style={{ width: '100%', height: 6, background: 'var(--surface-2)', borderRadius: 3, marginTop: 8, overflow: 'hidden' }}>
+                    <div style={{ width: `${Math.min(pct, 100)}%`, height: '100%', background: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }} />
+                  </div>
+                </>
+              )}
             </div>
 
             {/* 2. SYLLABUS PROGRESS */}
@@ -1300,12 +1332,12 @@ export default function StudentDetail() {
               <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Curriculum Progress</span>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
                 <b style={{ fontSize: 30, color: 'var(--accent)', fontFamily: 'var(--f-display)' }}>
-                  {Math.round(student.progress_percent || 0)}%
+                  {modules.length > 0 ? Math.round((modules.filter((m) => m.is_done).length / modules.length) * 100) : 0}%
                 </b>
                 <span style={{ fontSize: 12, color: 'var(--muted)' }}>modules completed</span>
               </div>
               <div style={{ width: '100%', height: 6, background: 'var(--surface-2)', borderRadius: 3, marginTop: 8, overflow: 'hidden' }}>
-                <div style={{ width: `${Math.min(student.progress_percent || 0, 100)}%`, height: '100%', background: 'var(--accent)' }} />
+                <div style={{ width: `${modules.length > 0 ? Math.min(Math.round((modules.filter((m) => m.is_done).length / modules.length) * 100), 100) : 0}%`, height: '100%', background: 'var(--accent)' }} />
               </div>
             </div>
 
@@ -1322,7 +1354,9 @@ export default function StudentDetail() {
                     fontWeight: 700,
                     textTransform: 'capitalize',
                     background:
-                      today === 'present'
+                      student.status === 'pending_verification'
+                        ? '#fffbeb'
+                        : today === 'present'
                         ? 'var(--ok-bg)'
                         : today === 'late'
                         ? 'var(--warn-bg)'
@@ -1330,16 +1364,19 @@ export default function StudentDetail() {
                         ? 'var(--bad-bg)'
                         : 'var(--surface-2)',
                     color:
-                      today === 'present'
+                      student.status === 'pending_verification'
+                        ? '#b45309'
+                        : today === 'present'
                         ? 'var(--ok)'
                         : today === 'late'
                         ? 'var(--warn)'
                         : today === 'absent'
                         ? 'var(--bad)'
                         : 'var(--muted)',
+                    border: student.status === 'pending_verification' ? '1px solid #fcd34d' : 'none',
                   }}
                 >
-                  ● {today}
+                  ● {student.status === 'pending_verification' ? 'Pending Verification' : today}
                 </span>
               </div>
             </div>
@@ -1964,7 +2001,7 @@ export default function StudentDetail() {
                                         overflow: 'hidden',
                                       }}
                                     >
-                                      {isTrainer ? (
+                                      {isTrainer && student.status !== 'pending_verification' ? (
                                         <button
                                           type="button"
                                           onClick={() => handleToggleTopic(m.id, t.id)}
@@ -2224,7 +2261,7 @@ export default function StudentDetail() {
                           )}
 
                           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-                            {isTrainer ? (
+                            {isTrainer && student.status !== 'pending_verification' ? (
                               <button
                                 type="button"
                                 onClick={() => handleDropLibraryModule(tm)}
