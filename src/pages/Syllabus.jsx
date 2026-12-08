@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { Trash2 } from 'lucide-react';
+import { Trash2, FileText, Upload } from 'lucide-react';
 
 import { fetchWithAuth } from '../api';
 import { useAuth } from '../context/AuthContext';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export default function Syllabus() {
   const { user } = useAuth();
@@ -29,7 +31,9 @@ export default function Syllabus() {
     weeks: 4,
     order: 1,
     topicsText: '',
+    pdfFile: null,
   });
+  const [uploadingPdfId, setUploadingPdfId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   // 1. Fetch courses list
@@ -141,29 +145,51 @@ export default function Syllabus() {
     }
     setSubmitting(true);
     try {
+      const topicsList = newModule.topicsText
+        ? newModule.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
+        : [];
+      const formData = new FormData();
+      formData.append('domain', String(parseInt(selectedCourseId)));
+      formData.append('course_id', String(parseInt(selectedCourseId)));
+      formData.append('duration_months', String(parseInt(selectedDuration)));
+      formData.append('title', newModule.title.trim());
+      formData.append('weeks', String(parseInt(newModule.weeks) || 4));
+      formData.append('order', String(parseInt(newModule.order) || (modules.length + 1)));
+      formData.append('topics', JSON.stringify(topicsList));
+      if (newModule.pdfFile) {
+        formData.append('pdf_file', newModule.pdfFile);
+      }
+
       await fetchWithAuth('/api/admin/syllabus/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          domain: parseInt(selectedCourseId),
-          course_id: parseInt(selectedCourseId),
-          duration_months: parseInt(selectedDuration),
-          title: newModule.title.trim(),
-          weeks: parseInt(newModule.weeks) || 4,
-          order: parseInt(newModule.order) || (modules.length + 1),
-          topics: newModule.topicsText
-            ? newModule.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
-            : [],
-        }),
+        body: formData,
       });
       alert('Module added to syllabus!');
       setShowAddModal(false);
-      setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '' });
+      setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '', pdfFile: null });
       loadModules(selectedCourseId, selectedDuration);
     } catch (err) {
       alert(err.message || 'Failed to add module');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleUploadModulePdf = async (moduleId, file) => {
+    if (!file) return;
+    setUploadingPdfId(moduleId);
+    try {
+      const formData = new FormData();
+      formData.append('pdf_file', file);
+      await fetchWithAuth(`/api/admin/syllabus/${moduleId}/`, {
+        method: 'PATCH',
+        body: formData,
+      });
+      loadModules(selectedCourseId, selectedDuration);
+    } catch (err) {
+      alert(err.message || 'Failed to upload PDF');
+    } finally {
+      setUploadingPdfId(null);
     }
   };
 
@@ -332,19 +358,55 @@ export default function Syllabus() {
                     )}
                   </div>
 
-                  {/* Actions (Admins manage master syllabus) */}
-                  {!isTrainer && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', alignSelf: 'center' }}>
-                      <button
+                  {/* Actions (PDF + Admin Delete) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', alignSelf: 'center', flexWrap: 'wrap' }}>
+                    {(m.pdf_url || m.doc_url) && (
+                      <a
+                        href={(m.pdf_url || m.doc_url).startsWith('http') ? (m.pdf_url || m.doc_url) : `${API_BASE}${m.pdf_url || m.doc_url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="btn ghost sm"
-                        style={{ color: 'var(--bad)', borderColor: 'var(--line)', cursor: 'pointer' }}
-                        onClick={() => handleDeleteModule(m.id, m.title)}
-                        title="Delete from master curriculum"
+                        style={{ textDecoration: 'none', color: '#4338ca', borderColor: '#c7d2fe', background: '#eef2ff' }}
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Trash2 size={13} /> Delete</span>
-                      </button>
-                    </div>
-                  )}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <FileText size={13} /> View PDF
+                        </span>
+                      </a>
+                    )}
+                    {!isTrainer && (
+                      <>
+                        <label
+                          className="btn ghost sm"
+                          style={{ cursor: 'pointer', margin: 0 }}
+                          onClick={(e) => e.stopPropagation()}
+                          title={m.pdf_url ? 'Replace module PDF' : 'Upload module PDF'}
+                        >
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <Upload size={13} /> {uploadingPdfId === m.id ? 'Uploading...' : (m.pdf_url ? 'Replace PDF' : 'Add PDF')}
+                          </span>
+                          <input
+                            type="file"
+                            accept=".pdf,application/pdf"
+                            style={{ display: 'none' }}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleUploadModulePdf(m.id, file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        <button
+                          className="btn ghost sm"
+                          style={{ color: 'var(--bad)', borderColor: 'var(--line)', cursor: 'pointer' }}
+                          onClick={() => handleDeleteModule(m.id, m.title)}
+                          title="Delete from master curriculum"
+                        >
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Trash2 size={13} /> Delete</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -408,6 +470,17 @@ export default function Syllabus() {
                   placeholder="e.g. Models & Migrations, Views & URL Routing, Admin Customization"
                   value={newModule.topicsText}
                   onChange={(e) => setNewModule({ ...newModule, topicsText: e.target.value })}
+                />
+              </div>
+
+              <div className="fld" style={{ marginTop: '12px' }}>
+                <label>Module PDF (Optional)</label>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="inp"
+                  style={{ padding: '8px 10px' }}
+                  onChange={(e) => setNewModule({ ...newModule, pdfFile: e.target.files?.[0] || null })}
                 />
               </div>
 
