@@ -190,7 +190,6 @@ export default function AdminDashboard() {
   });
 
   const chartData = data?.attendance_chart || [];
-  const coursesTiles = data?.courses_tiles || [];
   const trainersList = data?.trainers_list || [];
   const alertsList = data?.alerts || [];
   const trainerDailyTasks = data?.trainer_daily_tasks || [];
@@ -298,37 +297,6 @@ export default function AdminDashboard() {
               <b>{data?.present_today ?? '—'}</b>
               <span className="l">Total attendance today</span>
             </Link>
-          </div>
-
-          {/* Course Studio */}
-          <div className="sec">
-            <h2>Course Studio</h2>
-            <Link to="/course-studio" className="seeall">See all</Link>
-          </div>
-          <div className="tiles">
-            {coursesTiles.length > 0 ? (
-              coursesTiles.map((course) => (
-                <div className="tile" key={course.id}>
-                  <div>
-                    <h3>{course.name}</h3>
-                    <p className="small muted">
-                      {course.students_count} {course.students_count === 1 ? 'student' : 'students'} · {course.trainer_name}
-                    </p>
-                  </div>
-                  <div className="bar" role="img" aria-label={`Syllabus ${course.progress}% complete`}>
-                    <i style={{ width: `${course.progress}%` }}></i>
-                  </div>
-                  <div className="row">
-                    <span className="small muted">Syllabus {course.progress}% done</span>
-                    <Link to={`/syllabus?domain=${course.id}`} className="btn sm">
-                      View
-                    </Link>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="empty">No courses yet.</div>
-            )}
           </div>
 
           {/* Attendance Chart */}
