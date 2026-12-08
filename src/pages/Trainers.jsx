@@ -29,6 +29,7 @@ export default function Trainers() {
     name: '',
     username: '',
     email: '',
+    password: '',
     phone: '',
     designation: '',
     domain: '',
@@ -148,6 +149,7 @@ export default function Trainers() {
         first_name: parts[0] || '',
         last_name: parts.slice(1).join(' ') || '',
         email: formData.email.trim(),
+        ...(formData.password.trim() ? { password: formData.password.trim() } : {}),
         phone: formData.phone.trim(),
         designation: formData.designation.trim() || 'Trainer',
       };
@@ -157,7 +159,7 @@ export default function Trainers() {
         body: JSON.stringify(payload),
       });
       setShowAddModal(false);
-      setFormData({ name: '', username: '', email: '', phone: '', designation: '', domain: '' });
+      setFormData({ name: '', username: '', email: '', password: '', phone: '', designation: '', domain: '' });
       loadTrainers();
     } catch (err) {
       alert(err.message || 'Failed to create trainer');
@@ -964,6 +966,17 @@ export default function Trainers() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
+                />
+              </div>
+
+              <div className="fld">
+                <label>Password (Optional)</label>
+                <input
+                  className="inp"
+                  type="password"
+                  placeholder="Leave blank for default (trainer123)"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />
               </div>
 
