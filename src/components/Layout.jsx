@@ -8,7 +8,8 @@ export default function Layout({ children, activeTab = 'dashboard' }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     const saved = localStorage.getItem('sidebar_open');
-    return saved !== null ? saved === 'true' : false; // default false (collapsed) per user requirement
+    if (saved !== null) return saved === 'true';
+    return typeof window !== 'undefined' ? window.innerWidth > 900 : true;
   });
 
   const toggleSidebar = () => {

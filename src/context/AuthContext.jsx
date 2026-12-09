@@ -17,6 +17,9 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const data = await loginApi(username, password);
+    if (typeof window !== 'undefined' && window.innerWidth > 900) {
+      localStorage.setItem('sidebar_open', 'true');
+    }
     setUser(data.user);
     return data;
   };
