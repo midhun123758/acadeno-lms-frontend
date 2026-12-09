@@ -857,7 +857,7 @@ export default function Attendance() {
                         const isAbsent = st === 'absent' || st === 'a';
 
                         return (
-                          <tr key={s.student_id} style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
+                          <tr key={s.student_id} style={{ borderBottom: '1px solid var(--line)', background: !isAdmin && pendingChanges[s.student_id] ? '#ede9fe' : 'var(--surface)' }}>
                             {/* Student Info */}
                             <td style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -899,19 +899,6 @@ export default function Attendance() {
                                 {!isPresent && !isLate && !isHalfDay && !isAbsent && (
                                   <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569', whiteSpace: 'nowrap' }}>
                                     <MinusCircle size={12} /> Unmarked
-                                  </span>
-                                )}
-                                {!isAdmin && pendingChanges[s.student_id] && (
-                                  <span style={{
-                                    fontSize: 10,
-                                    background: '#fef3c7',
-                                    color: '#b45309',
-                                    border: '1px solid #fde047',
-                                    padding: '1px 6px',
-                                    borderRadius: 4,
-                                    fontWeight: 700,
-                                  }}>
-                                    Unsaved
                                   </span>
                                 )}
                               </div>

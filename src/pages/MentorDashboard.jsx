@@ -864,7 +864,7 @@ export default function MentorDashboard() {
                         const isAbsent = st === 'absent' || st === 'a';
 
                         return (
-                          <tr key={sId} style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
+                          <tr key={sId} style={{ borderBottom: '1px solid var(--line)', background: pendingAttChanges[sId] ? '#ede9fe' : 'var(--surface)' }}>
                             <td style={{ padding: '14px 16px' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                 <span className="av sm" style={{ '--h': 210, fontWeight: 700 }}>
@@ -904,11 +904,6 @@ export default function MentorDashboard() {
                                 {!isPresent && !isLate && !isHalfDay && !isAbsent && (
                                   <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569', whiteSpace: 'nowrap' }}>
                                     <MinusCircle size={14} /> Unmarked
-                                  </span>
-                                )}
-                                {pendingAttChanges[sId] && (
-                                  <span style={{ fontSize: 12, background: '#fef3c7', color: '#b45309', border: '1px solid #fde047', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
-                                    Unsaved
                                   </span>
                                 )}
                               </div>
