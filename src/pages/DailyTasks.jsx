@@ -932,14 +932,18 @@ export default function DailyTasks() {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-              <div style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 600 }}>
-                Expected Completion: <b style={{ color: 'var(--ink)' }}>{viewTask.deadline || 'Today'}</b>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 14 }}>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: 'var(--muted)', fontWeight: 600, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div>
+                  Expected Completion: <b style={{ color: 'var(--ink)' }}>{viewTask.deadline || 'Today'}</b>
+                </div>
                 {viewTask.completed_on && (
-                  <> · Settled on: <b style={{ color: 'var(--ink)' }}>{viewTask.completed_on}</b></>
+                  <div>
+                    Settled on: <b style={{ color: 'var(--ink)' }}>{viewTask.completed_on}</b>
+                  </div>
                 )}
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <button
                   type="button"
                   className="btn ghost sm"

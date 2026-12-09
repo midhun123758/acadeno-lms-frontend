@@ -1011,19 +1011,12 @@ export default function Students() {
                     STUDENT {sortBy === 'name_asc' ? '↑' : sortBy === 'name_desc' ? '↓' : ''}
                   </th>
                   <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', minWidth: 135, whiteSpace: 'nowrap' }}>COURSE & TRACK</th>
-                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}>STATUS</th>
+                  <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 140, textAlign: 'center', whiteSpace: 'nowrap' }}>STATUS</th>
                   {!isTrainer && (
                     <th style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 85, whiteSpace: 'nowrap' }}>TRAINER</th>
                   )}
 
-                  <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 90, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
-                  <th
-                    style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', cursor: 'pointer', verticalAlign: 'middle', width: 115, whiteSpace: 'nowrap' }}
-                    onClick={() => setSortBy(sortBy === 'att_desc' ? 'att_asc' : 'att_desc')}
-                    title="Click to sort by Attendance Rate"
-                  >
-                    ATTENDANCE {sortBy === 'att_desc' ? '↓' : sortBy === 'att_asc' ? '↑' : ''}
-                  </th>
+                  <th style={{ padding: '11px 8px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 115, textAlign: 'center', whiteSpace: 'nowrap' }}>TODAY</th>
                   <th style={{ padding: '11px 16px 11px 10px', fontWeight: 700, color: 'var(--muted)', fontSize: 11.5, letterSpacing: '0.03em', verticalAlign: 'middle', width: 145, textAlign: 'right', whiteSpace: 'nowrap' }}>ACTION</th>
                 </tr>
               </thead>
@@ -1086,7 +1079,7 @@ export default function Students() {
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.3 }}>{s.full_name}</div>
                             <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 165 }}>
-                              {s.intern_id} · {s.email || 'No email'}
+                              {s.email || 'No email'}
                             </div>
                           </div>
                         </div>
@@ -1099,13 +1092,16 @@ export default function Students() {
                       </td>
 
                       {/* COURSE STATUS BADGE */}
-                      <td style={{ padding: '12px 10px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '12px 10px', verticalAlign: 'middle', textAlign: 'center', whiteSpace: 'nowrap' }}>
                         <span
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: 4,
-                            padding: '3px 9px',
+                            justifyContent: 'center',
+                            gap: 5,
+                            minWidth: 116,
+                            height: 26,
+                            padding: '0 10px',
                             borderRadius: 999,
                             fontSize: 11.5,
                             fontWeight: 700,
@@ -1155,11 +1151,14 @@ export default function Students() {
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              padding: '3px 9px',
+                              minWidth: 92,
+                              height: 24,
+                              padding: '0 10px',
                               borderRadius: 999,
                               fontSize: 11.5,
-                              fontWeight: 600,
+                              fontWeight: 700,
                               textTransform: 'capitalize',
+                              whiteSpace: 'nowrap',
                               background:
                                 today === 'present'
                                   ? 'var(--ok-bg)'
@@ -1176,6 +1175,14 @@ export default function Students() {
                                   : today === 'absent'
                                   ? 'var(--bad)'
                                   : 'var(--muted)',
+                              border:
+                                today === 'present'
+                                  ? '1px solid #bbf7d0'
+                                  : today === 'late'
+                                  ? '1px solid #fde047'
+                                  : today === 'absent'
+                                  ? '1px solid #fecaca'
+                                  : '1px solid var(--line)',
                             }}
                           >
                             {today}
@@ -1183,56 +1190,9 @@ export default function Students() {
                         )}
                       </td>
 
-                      {/* ATTENDANCE PROGRESS */}
-                      <td style={{ padding: '12px 10px', verticalAlign: 'middle' }}>
-                        {s.status === 'pending_verification' ? (
-                          <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Not enrolled</span>
-                        ) : (
-                          <div style={{ minWidth: 94 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginBottom: 4 }}>
-                              <span style={{ fontWeight: 600, color: pct >= 80 ? 'var(--ok)' : 'var(--warn)' }}>
-                                {pct}%
-                              </span>
-                              <span style={{ color: 'var(--muted)' }}>
-                                {att.present_count || 0}/{att.total_sessions || 0}
-                              </span>
-                            </div>
-                            <div style={{ width: '100%', height: 5, background: 'var(--surface-2)', borderRadius: 3, overflow: 'hidden' }}>
-                              <div
-                                style={{
-                                  width: `${Math.min(pct, 100)}%`,
-                                  height: '100%',
-                                  background: pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--warn)' : 'var(--bad)',
-                                  borderRadius: 3,
-                                }}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </td>
-
                       {/* ACTION */}
                       <td style={{ padding: '12px 16px 12px 10px', verticalAlign: 'middle', textAlign: 'right', whiteSpace: 'nowrap', position: 'relative' }}>
-                        {!isTrainer && s.status === 'pending_verification' ? (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="btn-action btn-action-success"
-                              onClick={() => handleVerifyStudent(s.id, 'approve', s.full_name || s.name || s.username)}
-                              title="Verify student and activate enrollment"
-                            >
-                              Verify &amp; Enroll
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-action btn-action-danger-ghost"
-                              onClick={() => handleVerifyStudent(s.id, 'reject', s.full_name || s.name || s.username)}
-                              title="Reject student enrollment"
-                            >
-                              Reject
-                            </button>
-                          </div>
-                        ) : isTrainer && s.status === 'pending_verification' ? (
+                        {isTrainer && s.status === 'pending_verification' ? (
                           <span title="Awaiting Admin Verification" style={{ fontSize: 12, color: '#b45309', fontWeight: 600, whiteSpace: 'nowrap' }}>
                             Awaiting Review
                           </span>
@@ -1241,9 +1201,17 @@ export default function Students() {
                             <button
                               type="button"
                               className="btn-action btn-action-primary"
+                              style={{ minWidth: 88 }}
                               onClick={() => navigate(`/students/${s.id}`)}
+                              title={s.status === 'pending_verification' ? 'View student profile to verify or reject' : 'View student profile'}
                             >
-                              Profile →
+                              {s.status === 'pending_verification' ? (
+                                <>
+                                  <Eye size={14} /> View
+                                </>
+                              ) : (
+                                'Profile →'
+                              )}
                             </button>
                             {!isTrainer && (
                               <>
@@ -1271,7 +1239,7 @@ export default function Students() {
                                     >
                                       <Eye size={14} /> View Profile
                                     </button>
-                                    {s.status !== 'blacklisted' && (
+                                    {s.status !== 'blacklisted' && s.status !== 'pending_verification' && (
                                       <button
                                         type="button"
                                         className="action-dropdown-item"

@@ -596,11 +596,11 @@ export default function AdminDashboard() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--muted)' }}>
-                        <th style={{ padding: '8px 12px' }}>Student</th>
-                        <th style={{ padding: '8px 12px' }}>Course</th>
-                        <th style={{ padding: '8px 12px' }}>Today's Status</th>
-                        <th style={{ padding: '8px 12px' }}>Marked By</th>
-                        <th style={{ padding: '8px 12px', textAlign: 'right' }}>Actions</th>
+                        <th style={{ padding: '10px 12px', verticalAlign: 'middle' }}>Student</th>
+                        <th style={{ padding: '10px 12px', verticalAlign: 'middle' }}>Course</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'center', verticalAlign: 'middle', width: 140 }}>Today's Status</th>
+                        <th style={{ padding: '10px 12px', verticalAlign: 'middle' }}>Marked By</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right', verticalAlign: 'middle' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -655,17 +655,22 @@ export default function AdminDashboard() {
                                 </div>
                               </div>
                             </td>
-                            <td style={{ padding: '10px 12px', color: 'var(--ink)' }}>
+                            <td style={{ padding: '10px 12px', color: 'var(--ink)', verticalAlign: 'middle' }}>
                               {st.course_name}
                             </td>
-                            <td style={{ padding: '10px 12px' }}>
+                            <td style={{ padding: '10px 12px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <span style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                padding: '4px 10px',
-                                borderRadius: '12px',
-                                fontSize: '12px',
-                                fontWeight: 600,
+                                justifyContent: 'center',
+                                gap: 5,
+                                minWidth: 108,
+                                height: 26,
+                                padding: '0 10px',
+                                borderRadius: 999,
+                                fontSize: 11.5,
+                                fontWeight: 700,
+                                whiteSpace: 'nowrap',
                                 background: pillColor,
                                 border: `1px solid ${pillBorder}`,
                                 color: pillText,

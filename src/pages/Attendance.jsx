@@ -821,22 +821,22 @@ export default function Attendance() {
 
             return (
               <>
-                <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 10, minHeight: totalRosterPages > 1 ? 490 : 'auto' }}>
+                <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)' }}>
-                      <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>STUDENT</th>
-                      <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>COURSE / DOMAIN</th>
-                      <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>DAY ATTENDANCE STATUS</th>
+                      <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', minWidth: 180, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STUDENT</th>
+                      <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', minWidth: 150, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>COURSE / DOMAIN</th>
+                      <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', width: 150, textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STATUS</th>
                       {isAdmin ? (
                         <>
-                          <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>RECORDED / MARKED BY</th>
-                          <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>NOTE / TOPIC</th>
+                          <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', width: 165, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKED BY</th>
+                          <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', minWidth: 180, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>NOTE / TOPIC</th>
                         </>
                       ) : (
                         <>
-                          <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>ATTENDANCE MARKING OPTION</th>
-                          <th style={{ padding: '12px 18px', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>NOTE / REMARKS</th>
+                          <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', width: 300, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKING ACTION</th>
+                          <th style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.03em', minWidth: 160, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>NOTE / REMARKS</th>
                         </>
                       )}
                     </tr>
@@ -859,49 +859,46 @@ export default function Attendance() {
                         return (
                           <tr key={s.student_id} style={{ borderBottom: '1px solid var(--line)', background: 'var(--surface)' }}>
                             {/* Student Info */}
-                            <td style={{ padding: '12px 18px' }}>
+                            <td style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <div style={{ width: 34, height: 34, borderRadius: '50%', background: '#ede9fe', color: '#6d28d9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14 }}>
+                                <div style={{ width: 34, height: 34, borderRadius: '50%', background: '#ede9fe', color: '#6d28d9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13.5, flexShrink: 0 }}>
                                   {(s.name || 'S').charAt(0).toUpperCase()}
                                 </div>
-                                <div>
-                                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{s.name}</div>
-                                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.reg_no}</div>
-                                </div>
+                                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{s.name}</div>
                               </div>
                             </td>
 
                             {/* Course */}
-                            <td style={{ padding: '12px 18px', fontSize: 13, color: 'var(--muted)' }}>
+                            <td style={{ padding: '12px 16px', fontSize: 13, color: 'var(--muted)', verticalAlign: 'middle' }}>
                               {s.track || s.course_name || 'General'}
                             </td>
 
                             {/* Current Status Pill */}
-                            <td style={{ padding: '12px 18px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <td style={{ padding: '12px 16px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                                 {isPresent && (
-                                  <span className="pill ok" style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <CheckCircle2 size={13} /> Present
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#dcfce7', border: '1px solid #bbf7d0', color: '#15803d', whiteSpace: 'nowrap' }}>
+                                    <CheckCircle2 size={12} /> Present
                                   </span>
                                 )}
                                 {isLate && (
-                                  <span className="pill warn" style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <Clock size={13} /> Late
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#fefce8', border: '1px solid #fde047', color: '#a16207', whiteSpace: 'nowrap' }}>
+                                    <Clock size={12} /> Late
                                   </span>
                                 )}
                                 {isHalfDay && (
-                                  <span className="pill" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: '#b45309', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <Hourglass size={13} /> Half Day
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#fff7ed', border: '1px solid #fed7aa', color: '#c2410c', whiteSpace: 'nowrap' }}>
+                                    <Hourglass size={12} /> Half Day
                                   </span>
                                 )}
                                 {isAbsent && (
-                                  <span className="pill bad" style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <XCircle size={13} /> Absent
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                                    <XCircle size={12} /> Absent
                                   </span>
                                 )}
                                 {!isPresent && !isLate && !isHalfDay && !isAbsent && (
-                                  <span className="pill" style={{ background: 'var(--surface-2)', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <MinusCircle size={13} /> Unmarked
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 98, height: 26, padding: '0 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 700, background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569', whiteSpace: 'nowrap' }}>
+                                    <MinusCircle size={12} /> Unmarked
                                   </span>
                                 )}
                                 {!isAdmin && pendingChanges[s.student_id] && (
@@ -945,18 +942,20 @@ export default function Attendance() {
                             ) : (
                               <>
                                 {/* Marking Buttons */}
-                                <td style={{ padding: '12px 18px' }}>
-                                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                                <td style={{ padding: '12px 16px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
                                     <button
                                       type="button"
                                       className={`btn sm ${isPresent ? '' : 'ghost'}`}
                                       style={{
-                                        padding: '4px 10px',
+                                        height: 30,
+                                        padding: '0 10px',
                                         fontSize: 12,
                                         fontWeight: isPresent ? 700 : 500,
                                         background: isPresent ? '#10b981' : 'transparent',
                                         borderColor: '#10b981',
                                         color: isPresent ? '#fff' : '#10b981',
+                                        whiteSpace: 'nowrap',
                                       }}
                                       onClick={() => handleMarkStudentRoster(s.student_id, 'present')}
                                     >
@@ -966,12 +965,14 @@ export default function Attendance() {
                                       type="button"
                                       className={`btn sm ${isLate ? 'warn' : 'ghost'}`}
                                       style={{
-                                        padding: '4px 10px',
+                                        height: 30,
+                                        padding: '0 10px',
                                         fontSize: 12,
                                         fontWeight: isLate ? 700 : 500,
                                         background: isLate ? '#f59e0b' : 'transparent',
                                         borderColor: '#f59e0b',
                                         color: isLate ? '#fff' : '#b45309',
+                                        whiteSpace: 'nowrap',
                                       }}
                                       onClick={() => handleMarkStudentRoster(s.student_id, 'late')}
                                     >
@@ -981,12 +982,14 @@ export default function Attendance() {
                                       type="button"
                                       className={`btn sm ${isHalfDay ? '' : 'ghost'}`}
                                       style={{
-                                        padding: '4px 10px',
+                                        height: 30,
+                                        padding: '0 10px',
                                         fontSize: 12,
                                         fontWeight: isHalfDay ? 700 : 500,
                                         background: isHalfDay ? '#ea580c' : 'transparent',
                                         borderColor: '#ea580c',
                                         color: isHalfDay ? '#fff' : '#ea580c',
+                                        whiteSpace: 'nowrap',
                                       }}
                                       onClick={() => handleMarkStudentRoster(s.student_id, 'halfday')}
                                     >
@@ -996,12 +999,14 @@ export default function Attendance() {
                                       type="button"
                                       className={`btn sm ${isAbsent ? 'bad' : 'ghost'}`}
                                       style={{
-                                        padding: '4px 10px',
+                                        height: 30,
+                                        padding: '0 10px',
                                         fontSize: 12,
                                         fontWeight: isAbsent ? 700 : 500,
                                         background: isAbsent ? '#ef4444' : 'transparent',
                                         borderColor: '#ef4444',
                                         color: isAbsent ? '#fff' : '#dc2626',
+                                        whiteSpace: 'nowrap',
                                       }}
                                       onClick={() => handleMarkStudentRoster(s.student_id, 'absent')}
                                     >
@@ -1328,7 +1333,7 @@ export default function Attendance() {
                 )}
               </div>
 
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minWidth: 240 }}>
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%', maxWidth: 280, minWidth: 200 }}>
                 <Search size={15} style={{ position: 'absolute', left: 10, color: 'var(--muted)', pointerEvents: 'none' }} />
                 <input
                   type="text"
@@ -1381,22 +1386,22 @@ export default function Attendance() {
             ))}
           </div>
 
-          <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 10 }}>
+          <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', color: 'var(--muted)' }}>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>DATE</th>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>STUDENT</th>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>COURSE / DOMAIN</th>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>STATUS</th>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>NOTE</th>
-                  <th style={{ padding: '10px 14px', fontWeight: 700, fontSize: 12 }}>MARKED BY</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 120, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>DATE</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 160, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STUDENT</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 160, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>COURSE / DOMAIN</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 135, textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STATUS</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 180, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>NOTE</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 140, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKED BY</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ padding: 24, textAlign: 'center', color: 'var(--muted)' }}>
+                    <td colSpan={6} style={{ padding: 28, textAlign: 'center', color: 'var(--muted)' }}>
                       No attendance records match this day or student search.
                     </td>
                   </tr>
@@ -1405,20 +1410,24 @@ export default function Attendance() {
                     const badge = getStatusBadge(rec.status);
                     return (
                       <tr key={rec.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                        <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                           {rec.date}
                         </td>
-                        <td style={{ padding: '10px 14px', fontWeight: 600, color: 'var(--ink)' }}>
+                        <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--ink)', verticalAlign: 'middle' }}>
                           {rec.student_name}
                         </td>
-                        <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>
+                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle' }}>
                           {rec.domain_name}
                         </td>
-                        <td style={{ padding: '10px 14px' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                           <span
                             style={{
-                              display: 'inline-block',
-                              padding: '3px 10px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              minWidth: 86,
+                              height: 24,
+                              padding: '0 10px',
                               borderRadius: 999,
                               fontSize: 11,
                               fontWeight: 700,
@@ -1430,10 +1439,10 @@ export default function Attendance() {
                             {badge.label}
                           </span>
                         </td>
-                        <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>
+                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle' }}>
                           {rec.note || '—'}
                         </td>
-                        <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>
+                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                           <div>{rec.marked_by || 'Trainer'}</div>
                           {rec.marked_time && (
                             <div style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600, marginTop: 2 }}>

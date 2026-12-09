@@ -674,7 +674,7 @@ export default function StudentDetail() {
 
   return (
     <Layout
-      title={`${student.full_name} (${student.intern_id})`}
+      title={student.full_name}
       subtitle={`Enrolled in ${student.course_name || 'General Course'} · Trainer ${student.trainer_name || 'Unassigned'}`}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -712,18 +712,6 @@ export default function StudentDetail() {
               <div style={{ textAlign: 'right' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
                   <b style={{ fontSize: 14, color: 'var(--ink)' }}>{student.full_name}</b>
-                  <span
-                    style={{
-                      background: 'var(--accent-soft)',
-                      color: 'var(--accent-2)',
-                      padding: '1px 6px',
-                      borderRadius: 4,
-                      fontSize: 11,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {student.intern_id}
-                  </span>
                   <span
                     style={{
                       fontSize: 10,
@@ -963,18 +951,6 @@ export default function StudentDetail() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <h1 style={{ fontSize: 26, color: 'var(--ink)' }}>{student.full_name}</h1>
-                    <span
-                      style={{
-                        background: 'var(--accent-soft)',
-                        color: 'var(--accent-2)',
-                        padding: '2px 8px',
-                        borderRadius: 6,
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {student.intern_id}
-                    </span>
                   </div>
                   <div style={{ fontSize: 14, color: 'var(--muted)', marginTop: 2 }}>
                     {student.course_name || 'General Course'} · {student.track || 'Full Stack Track'}
@@ -1483,15 +1459,16 @@ export default function StudentDetail() {
                   No attendance sessions recorded yet.
                 </div>
               ) : (
+                <div style={{ width: '100%', overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)' }}>
-                      <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>SESSION DATE</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>STATUS</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>MARKED BY</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13 }}>SESSION TOPIC / NOTE</th>
+                      <th style={{ padding: '12px 20px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.04em', width: 155, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>SESSION DATE</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.04em', width: 145, textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STATUS</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.04em', width: 165, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKED BY</th>
+                      <th style={{ padding: '12px 20px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.04em', minWidth: 220, verticalAlign: 'middle' }}>SESSION TOPIC / NOTE</th>
                       {(isTrainer || user?.is_staff) && (
-                        <th style={{ padding: '12px 20px', fontWeight: 600, color: 'var(--muted)', fontSize: 13, textAlign: 'right' }}>
+                        <th style={{ padding: '12px 20px', fontWeight: 700, color: 'var(--muted)', fontSize: 12, letterSpacing: '0.04em', width: 140, textAlign: 'right', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>
                           ACTIONS
                         </th>
                       )}
@@ -1500,16 +1477,17 @@ export default function StudentDetail() {
                   <tbody>
                     {allAtt.map((item) => (
                       <tr key={item.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                        <td style={{ padding: '14px 20px', fontWeight: 600, color: 'var(--ink)' }}>{item.date}</td>
-                        <td style={{ padding: '14px 20px' }}>
+                        <td style={{ padding: '13px 20px', fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{item.date}</td>
+                        <td style={{ padding: '13px 16px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                           {(isTrainer || user?.is_staff) ? (
                             <select
                               value={item.status || 'present'}
                               onChange={(e) => handleQuickChangeAttendanceStatus(item.id, e.target.value)}
                               title="Click to quickly change attendance status"
                               style={{
-                                padding: '4px 10px',
-                                borderRadius: 14,
+                                height: 28,
+                                padding: '0 10px',
+                                borderRadius: 999,
                                 fontSize: 12,
                                 fontWeight: 700,
                                 textTransform: 'capitalize',
@@ -1542,11 +1520,17 @@ export default function StudentDetail() {
                           ) : (
                             <span
                               style={{
-                                padding: '4px 10px',
-                                borderRadius: 14,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                minWidth: 92,
+                                height: 26,
+                                padding: '0 10px',
+                                borderRadius: 999,
                                 fontSize: 12,
                                 fontWeight: 700,
                                 textTransform: 'capitalize',
+                                whiteSpace: 'nowrap',
                                 background:
                                   item.status === 'present'
                                     ? '#dcfce7'
@@ -1557,22 +1541,22 @@ export default function StudentDetail() {
                                     : '#fee2e2',
                                 color:
                                   item.status === 'present'
-                                    ? '#22c55e'
+                                    ? '#15803d'
                                     : item.status === 'late'
-                                    ? '#ca8a04'
+                                    ? '#a16207'
                                     : item.status === 'halfday'
-                                    ? '#854d0e'
-                                    : '#ef4444',
+                                    ? '#9a3412'
+                                    : '#dc2626',
                               }}
                             >
                               ● {item.status === 'halfday' ? 'Half Day' : item.status}
                             </span>
                           )}
                         </td>
-                        <td style={{ padding: '14px 20px', color: 'var(--muted)' }}>{item.marked_by}</td>
-                        <td style={{ padding: '14px 20px', color: 'var(--ink)' }}>{item.note || 'Regular class session'}</td>
+                        <td style={{ padding: '13px 16px', color: 'var(--muted)', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{item.marked_by || '—'}</td>
+                        <td style={{ padding: '13px 20px', color: 'var(--ink)', verticalAlign: 'middle' }}>{item.note || 'Regular class session'}</td>
                         {(isTrainer || user?.is_staff) && (
-                          <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                          <td style={{ padding: '13px 20px', textAlign: 'right', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                               <button
                                 type="button"
@@ -1614,6 +1598,7 @@ export default function StudentDetail() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           </div>

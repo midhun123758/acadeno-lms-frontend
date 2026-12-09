@@ -770,7 +770,7 @@ export default function MentorDashboard() {
                     <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', color: 'var(--ink)' }}>
                       <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700 }}>Student</th>
                       <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700 }}>Course / Track</th>
-                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700 }}>Status</th>
+                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700, textAlign: 'center', width: 150 }}>Status</th>
                       <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700, textAlign: 'right' }}>Marking Action</th>
                     </tr>
                   </thead>
@@ -806,31 +806,31 @@ export default function MentorDashboard() {
                             <td style={{ padding: '14px 16px', color: 'var(--ink)', fontSize: 16, fontWeight: 600 }}>
                               {s.track || s.course_name || 'General'}
                             </td>
-                            <td style={{ padding: '14px 16px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <td style={{ padding: '14px 16px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                                 {isPresent && (
-                                  <span className="pill ok" style={{ fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <CheckCircle2 size={15} /> Present
+                                  <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#dcfce7', border: '1px solid #bbf7d0', color: '#15803d', whiteSpace: 'nowrap' }}>
+                                    <CheckCircle2 size={14} /> Present
                                   </span>
                                 )}
                                 {isLate && (
-                                  <span className="pill warn" style={{ fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <Clock size={15} /> Late
+                                  <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#fefce8', border: '1px solid #fde047', color: '#a16207', whiteSpace: 'nowrap' }}>
+                                    <Clock size={14} /> Late
                                   </span>
                                 )}
                                 {isHalfDay && (
-                                  <span className="pill" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: '#b45309', fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <Hourglass size={15} /> Half Day
+                                  <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#fff7ed', border: '1px solid #fed7aa', color: '#c2410c', whiteSpace: 'nowrap' }}>
+                                    <Hourglass size={14} /> Half Day
                                   </span>
                                 )}
                                 {isAbsent && (
-                                  <span className="pill bad" style={{ fontSize: 15, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <XCircle size={15} /> Absent
+                                  <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                                    <XCircle size={14} /> Absent
                                   </span>
                                 )}
                                 {!isPresent && !isLate && !isHalfDay && !isAbsent && (
-                                  <span className="pill" style={{ background: 'var(--surface-2)', color: 'var(--muted)', fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                    <MinusCircle size={15} /> Unmarked
+                                  <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569', whiteSpace: 'nowrap' }}>
+                                    <MinusCircle size={14} /> Unmarked
                                   </span>
                                 )}
                                 {pendingAttChanges[sId] && (
