@@ -740,8 +740,8 @@ export default function Attendance() {
                 >
                   <Save size={14} />
                   {submittingRoster
-                    ? 'Submitting Attendance...'
-                    : `Submit Attendance ${Object.keys(pendingChanges).length > 0 ? `(${Object.keys(pendingChanges).length} pending)` : ''}`}
+                    ? 'Updating...'
+                    : `Update Attendance${Object.keys(pendingChanges).length > 0 ? ` (${Object.keys(pendingChanges).length})` : ''}`}
                 </button>
               </div>
             ) : null}
@@ -1097,64 +1097,6 @@ export default function Attendance() {
               )}
 
               {/* Bottom Sticky Action Bar when Unsaved Changes Exist (Trainers Only) */}
-              {!isAdmin && Object.keys(pendingChanges).length > 0 && (
-                <div style={{
-                  marginTop: 14,
-                  padding: '12px 18px',
-                  background: '#eef2ff',
-                  border: '1px solid #c7d2fe',
-                  borderRadius: 10,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 10,
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Save size={18} style={{ color: '#4f46e5' }} />
-                    <div>
-                      <b style={{ color: '#3730a3', fontSize: 14 }}>
-                        {Object.keys(pendingChanges).length} student attendance change(s) staged for {rosterDate}
-                      </b>
-                      <div style={{ fontSize: 12, color: '#4338ca' }}>
-                        Click "Submit Attendance" to make a single API update for all marked students.
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <button
-                      type="button"
-                      className="btn ghost sm"
-                      disabled={submittingRoster}
-                      onClick={() => {
-                        if (window.confirm('Discard all unsaved changes for this date?')) {
-                          setPendingChanges({});
-                          loadRoster(rosterDate);
-                        }
-                      }}
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="button"
-                      className="btn sm"
-                      style={{
-                        background: '#4f46e5',
-                        color: '#fff',
-                        fontWeight: 700,
-                        border: 'none',
-                        padding: '7px 16px',
-                        boxShadow: '0 2px 8px rgba(79, 70, 229, 0.4)',
-                      }}
-                      disabled={submittingRoster}
-                      onClick={handleSubmitRoster}
-                    >
-                      {submittingRoster ? 'Submitting...' : `Submit Attendance (${Object.keys(pendingChanges).length})`}
-                    </button>
-                  </div>
-                </div>
-              )}
             </>
             );
           })()}
