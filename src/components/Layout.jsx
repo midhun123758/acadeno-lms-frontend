@@ -249,7 +249,7 @@ export default function Layout({ children, activeTab = 'dashboard' }) {
 
       <div className="content">
         <header className="top">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
             {/* 3-Line Hamburger Button (shown when sidebar is closed) */}
             {!sidebarOpen && (
               <button
@@ -259,19 +259,23 @@ export default function Layout({ children, activeTab = 'dashboard' }) {
                 title="Open Sidebar Menu"
                 aria-label="Open Sidebar Menu"
               >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <line className="hb-line hb-top" x1="3" y1="6" x2="21" y2="6" />
                   <line className="hb-line hb-mid" x1="3" y1="12" x2="21" y2="12" />
                   <line className="hb-line hb-bot" x1="3" y1="18" x2="21" y2="18" />
                 </svg>
               </button>
             )}
+            <NavLink to="/" className="top-brand">
+              <img src="/acadeno-logo.png" alt="Acadeno LMS" className="top-brand-logo" />
+              <span>Acadeno LMS</span>
+            </NavLink>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <NotificationBell />
             <div className="user">
             <span id="uavw">
-              <span className="av" style={{ '--h': 262 }}>
+              <span className="av top-av" style={{ '--h': 262 }}>
                 {initials}
               </span>
             </span>
