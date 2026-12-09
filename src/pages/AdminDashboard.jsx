@@ -345,28 +345,6 @@ export default function AdminDashboard() {
             )}
           </div>
 
-          {/* Needs Attention */}
-          <div className="sec">
-            <h2>Needs attention</h2>
-          </div>
-          <div className="card">
-            {alertsList.length > 0 ? (
-              alertsList.map((al, idx) => (
-                <div className="alert" key={idx}>
-                  <span className={`dot ${al.type === 'ok' ? 'ok' : al.type === 'warn' ? 'warn' : ''}`}></span>
-                  <div>
-                    {al.text}{' '}
-                    <Link to={al.link_url ? al.link_url.replace('#', '/') : '#'}>
-                      {al.link_text}
-                    </Link>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="muted">Nothing needs attention right now.</div>
-            )}
-          </div>
-
         </div>
 
         {/* Right Side Column */}
