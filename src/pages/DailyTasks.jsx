@@ -425,36 +425,36 @@ export default function DailyTasks() {
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="card" style={{ padding: '16px 20px', marginBottom: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
-            {/* Status Tabs */}
-            <div className="tabs" style={{ marginBottom: 0 }}>
-              {[
-                ['all', 'All Tasks', tasks.length],
-                ['today', "Today's Target", todayCount],
-                ['pending', 'Pending / In Progress', pendingCount],
-                ['completed', 'Completed', completedCount],
-              ].map(([key, label, count]) => (
-                <button
-                  key={key}
-                  role="tab"
-                  aria-selected={statusFilter === key}
-                  onClick={() => setStatusFilter(key)}
-                >
-                  {label} ({count})
-                </button>
-              ))}
-            </div>
+        <div className="card" style={{ padding: '16px 20px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {/* Status Tabs */}
+          <div className="tabs" style={{ marginBottom: 0 }}>
+            {[
+              ['all', 'All Tasks', tasks.length],
+              ['today', "Today's Target", todayCount],
+              ['pending', 'Pending / In Progress', pendingCount],
+              ['completed', 'Completed', completedCount],
+            ].map(([key, label, count]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={statusFilter === key}
+                onClick={() => setStatusFilter(key)}
+              >
+                {label} ({count})
+              </button>
+            ))}
+          </div>
 
-            {/* Filter Dropdowns and Search */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end' }}>
+          {/* Filter Dropdowns and Search */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {/* Trainer Filter (Admin only) */}
               {isAdmin && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>Trainer:</span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Trainer:</span>
                   <select
                     className="inp"
-                    style={{ width: 'auto', padding: '6px 10px', fontSize: '13px', height: '36px' }}
+                    style={{ width: 'auto', minWidth: 165, padding: '0 12px', fontSize: '13px', height: '38px' }}
                     value={trainerFilter}
                     onChange={(e) => setTrainerFilter(e.target.value)}
                   >
@@ -469,11 +469,11 @@ export default function DailyTasks() {
               )}
 
               {/* Date Filter */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Calendar size={13} /> Date:</span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}><Calendar size={13} /> Date:</span>
                 <select
                   className="inp"
-                  style={{ width: 'auto', padding: '6px 10px', fontSize: '13px', height: '36px' }}
+                  style={{ width: 'auto', minWidth: 150, padding: '0 12px', fontSize: '13px', height: '38px' }}
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
                 >
@@ -483,18 +483,18 @@ export default function DailyTasks() {
                   <option value="past">Past Target Dates</option>
                 </select>
               </div>
+            </div>
 
-              {/* Search Bar */}
-              <div style={{ position: 'relative', minWidth: '220px' }}>
-                <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }} />
-                <input
-                  className="inp"
-                  placeholder="Search topic, student, title..."
-                  style={{ paddingLeft: '32px', height: '36px', fontSize: '13px' }}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+            {/* Search Bar */}
+            <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 320, minWidth: 200 }}>
+              <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)', pointerEvents: 'none' }} />
+              <input
+                className="inp"
+                placeholder="Search topic, student, title..."
+                style={{ width: '100%', paddingLeft: '36px', height: '38px', fontSize: '13px' }}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
           </div>
         </div>

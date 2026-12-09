@@ -1005,8 +1005,8 @@ export default function MentorDashboard() {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '14px' }}>
+          <div className="card" style={{ padding: '22px 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '18px' }}>
               <div className="tabs" style={{ marginBottom: 0 }}>
                 {[
                   ['all', 'All Tasks', tasks.length],
@@ -1027,7 +1027,7 @@ export default function MentorDashboard() {
             </div>
 
             {filteredTasks.length > 0 ? (
-              <div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {filteredTasks.map((t) => {
                   const isToday = t.deadline === todayStr;
                   const isDone = t.status === 'completed';
@@ -1040,17 +1040,15 @@ export default function MentorDashboard() {
                         gridTemplateColumns: 'minmax(220px, 1.4fr) minmax(240px, 1.3fr) auto',
                         alignItems: 'center',
                         gap: '20px',
-                        padding: '16px 18px',
+                        padding: '18px 22px',
                         borderLeft: isDone ? '4px solid #10b981' : isToday ? '4px solid #6366f1' : '4px solid transparent',
-                        marginBottom: '10px',
+                        marginBottom: 0,
                       }}
                     >
-                      {/* Left: Task Message Only (Hover for Details, Click to Expand Checklist) */}
+                      {/* Left: Task Message Only (Click to Expand Checklist) */}
                       <div
                         className="tx"
                         style={{ minWidth: 0, position: 'relative' }}
-                        onMouseEnter={() => handleTaskMouseEnter(t.id)}
-                        onMouseLeave={handleTaskMouseLeave}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                           <b
@@ -1144,119 +1142,6 @@ export default function MentorDashboard() {
                           </div>
                         )}
 
-                        {hoveredTaskId === t.id && expandedTaskId !== t.id && (
-                          <div
-                            onMouseEnter={() => handleTaskMouseEnter(t.id)}
-                            onMouseLeave={handleTaskMouseLeave}
-                            style={{
-                              position: 'absolute',
-                              top: '100%',
-                              left: 0,
-                              paddingTop: '8px',
-                              zIndex: 60,
-                              width: 440,
-                              maxWidth: '90vw',
-                            }}
-                          >
-                          <div
-                            style={{
-                              background: 'var(--surface)',
-                              border: '1px solid var(--line)',
-                              borderRadius: 14,
-                              boxShadow: '0 18px 44px rgba(15, 23, 42, 0.2)',
-                              padding: '18px 20px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: 12,
-                            }}
-                          >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                              <b style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>{t.title}</b>
-                              <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 13, fontWeight: 700, flexShrink: 0 }}>
-                                {isDone ? 'Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                              </span>
-                            </div>
-
-                            {t.description && (
-                              <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', lineHeight: 1.5 }}>
-                                {t.description}
-                              </p>
-                            )}
-
-                            {t.remarks && (
-                              <p style={{ margin: 0, fontSize: 14, color: '#6b7280', fontStyle: 'italic' }}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><FileText size={14} /> Note: {t.remarks}</span>
-                              </p>
-                            )}
-
-                            {Array.isArray(t.student_topics) && t.student_topics.length > 0 ? (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8, borderTop: '1px solid var(--line)', maxHeight: 200, overflowY: 'auto' }}>
-                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                  Students & Topics Checklist
-                                </div>
-                                {t.student_topics.map((item) => (
-                                  <label
-                                    key={item.id}
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'space-between',
-                                      gap: 8,
-                                      padding: '6px 8px',
-                                      borderRadius: 8,
-                                      background: 'var(--surface-2)',
-                                      cursor: 'pointer',
-                                      fontSize: 13,
-                                    }}
-                                  >
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                                      <input
-                                        type="checkbox"
-                                        checked={!!item.completed}
-                                        onChange={() => handleToggleTopicItem(t.id, item.id)}
-                                        style={{ width: 15, height: 15, accentColor: '#10b981', cursor: 'pointer' }}
-                                      />
-                                      <b style={{ color: 'var(--ink)', textDecoration: item.completed ? 'line-through' : 'none' }}>
-                                        {item.student_name || 'All Students'}
-                                      </b>
-                                      <span style={{ color: 'var(--muted)' }}>— {item.topic}</span>
-                                    </span>
-                                    <span style={{ fontSize: 11, fontWeight: 700, color: item.completed ? '#15803d' : '#b45309' }}>
-                                      {item.completed ? 'Done' : 'Pending'}
-                                    </span>
-                                  </label>
-                                ))}
-                              </div>
-                            ) : (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 8, borderTop: '1px solid var(--line)' }}>
-                                {t.topic && (
-                                  <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontSize: 13, fontWeight: 600 }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><BookOpen size={13} /> Topic: {t.topic}</span>
-                                  </span>
-                                )}
-                                <span className="pill" style={{ background: t.student_name && t.student_id ? '#ecfdf5' : '#f1f5f9', color: t.student_name && t.student_id ? '#065f46' : '#475569', fontSize: 13, fontWeight: 600 }}>
-                                  {t.student_name && t.student_id ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><User size={13} /> Student: {t.student_name}</span>) : (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Users size={13} /> All Students</span>)}
-                                </span>
-                                <span className="pill" style={{ background: t.is_self_planned ? '#e0e7ff' : '#fef3c7', color: t.is_self_planned ? '#4338ca' : '#92400e', fontSize: 13, fontWeight: 600 }}>
-                                  {t.is_self_planned ? 'Trainer Plan' : 'Admin Assigned'}
-                                </span>
-                                {isToday && !isDone && (
-                                  <span className="pill warn" style={{ fontSize: 13, fontWeight: 600 }}>
-                                    Expected Today
-                                  </span>
-                                )}
-                              </div>
-                            )}
-
-                            <div style={{ fontSize: 14, color: 'var(--muted)', fontWeight: 600, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <span>Expected Completion: <b style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</b></span>
-                              {t.completed_on && (
-                                <span>Settled on: <b style={{ color: 'var(--ink)' }}>{t.completed_on}</b></span>
-                              )}
-                            </div>
-                          </div>
-                          </div>
-                        )}
                       </div>
 
                       {/* Middle: Expected Completion Date Only */}

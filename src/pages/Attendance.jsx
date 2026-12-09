@@ -1387,15 +1387,15 @@ export default function Attendance() {
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 12 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
+            <table style={{ width: '100%', minWidth: 760, tableLayout: 'fixed', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', color: 'var(--muted)' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 120, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>DATE</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 160, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STUDENT</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 160, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>COURSE / DOMAIN</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 135, textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STATUS</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, minWidth: 180, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>NOTE</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: 140, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKED BY</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '13%', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>DATE</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '20%', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STUDENT</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '21%', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>COURSE / DOMAIN</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '14%', textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>STATUS</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '17%', textAlign: 'center', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>NOTE</th>
+                  <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: 12, width: '15%', textAlign: 'left', whiteSpace: 'nowrap', verticalAlign: 'middle' }}>MARKED BY</th>
                 </tr>
               </thead>
               <tbody>
@@ -1439,10 +1439,10 @@ export default function Attendance() {
                             {badge.label}
                           </span>
                         </td>
-                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle' }}>
+                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {rec.note || '—'}
                         </td>
-                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '12px 16px', color: 'var(--muted)', verticalAlign: 'middle', textAlign: 'left', whiteSpace: 'nowrap' }}>
                           <div>{rec.marked_by || 'Trainer'}</div>
                           {rec.marked_time && (
                             <div style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600, marginTop: 2 }}>

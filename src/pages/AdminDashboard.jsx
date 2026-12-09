@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { CheckCircle2, Clock, Hourglass, XCircle, MinusCircle, UserCheck, User, Users, BookOpen, Calendar, FileText, Trash2 } from 'lucide-react';
+import { CheckCircle2, Clock, Hourglass, XCircle, MinusCircle, UserCheck, User, Users, BookOpen, Calendar, FileText, Trash2, Eye } from 'lucide-react';
 
 import { fetchWithAuth, getCachedData } from '../api';
 
@@ -772,98 +772,79 @@ export default function AdminDashboard() {
               </div>
 
               {filteredTasks.length > 0 ? (
-                <div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {filteredTasks.map((t) => {
                     const isToday = t.deadline === todayStr;
                     const isDone = t.status === 'completed';
                     return (
                       <div
-                        className={`trow ${isDone ? 'done' : ''}`}
+                        className={`card ${isDone ? 'done' : ''}`}
                         key={t.id}
                         style={{
+                          padding: '12px 16px',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          padding: '12px 14px',
-                          borderLeft: isDone ? '4px solid #10b981' : isToday ? '4px solid #6366f1' : '4px solid transparent',
-                          marginBottom: '8px',
+                          borderLeft: isDone ? '5px solid #10b981' : isToday ? '5px solid #6366f1' : '5px solid transparent',
+                          flexWrap: 'wrap',
+                          gap: 10,
                         }}
                       >
-                        <div className="tx" style={{ flex: 1, paddingRight: '14px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <b style={{ fontSize: '14px' }}>{t.title}</b>
-                            <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600 }}>
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
+                        <div style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <span
+                              onClick={() => navigate('/daily-tasks')}
+                              style={{ fontSize: 15.5, fontWeight: 700, color: isDone ? '#475569' : 'var(--ink)', cursor: 'pointer' }}
+                            >
+                              {t.title}
                             </span>
-                            {t.topic && (
-                              <span className="pill" style={{ background: '#ede9fe', color: '#5b21b6', fontWeight: 600 }}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BookOpen size={12} /> Topic: {t.topic}</span>
+                            {t.trainer_name && (
+                              <span className="pill" style={{ background: '#f3f4f6', color: '#1f2937', fontWeight: 600, fontSize: 12 }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><UserCheck size={12} /> {t.trainer_name}</span>
                               </span>
                             )}
-                            <span className="pill" style={{ background: t.student_name && t.student_name !== 'All Students' ? '#ecfdf5' : '#f1f5f9', color: t.student_name && t.student_name !== 'All Students' ? '#065f46' : '#475569', fontWeight: 500 }}>
-                              {t.student_name && t.student_name !== 'All Students' ? (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Student: {t.student_name}</span>) : (<span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Users size={12} /> All Students</span>)}
+                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 11.5, fontWeight: 700 }}>
+                              {isDone ? 'Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
                             </span>
-                            {t.is_self_planned ? (
-                              <span className="pill" style={{ background: '#e0e7ff', color: '#4338ca', fontSize: '11px' }}>
-                                Trainer Daily Plan
-                              </span>
-                            ) : (
-                              <span className="pill" style={{ background: '#fef3c7', color: '#92400e', fontSize: '11px' }}>
-                                Admin Assigned
-                              </span>
-                            )}
-                            {isToday && !isDone && (
-                              <span className="pill warn" style={{ fontSize: '11px' }}>
-                                Expected Today
-                              </span>
-                            )}
                           </div>
 
-                          {t.description && (
-                            <p style={{ margin: '4px 0', color: 'var(--muted)', fontSize: '13px' }}>
-                              {t.description}
-                            </p>
-                          )}
-
-                          {t.remarks && (
-                            <p style={{ margin: '3px 0', fontSize: '12px', color: '#6b7280', fontStyle: 'italic' }}>
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><FileText size={12} /> Trainer Note: {t.remarks}</span>
-                            </p>
-                          )}
-
-                          <div className="meta2" style={{ display: 'flex', gap: '14px', marginTop: '6px', flexWrap: 'wrap' }}>
-                            <span className="small muted">
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Calendar size={12} /> Expected Completion:</span> <b>{t.deadline}</b>
-                            </span>
-                            <span className="small muted">
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><User size={12} /> Added by:</span> {t.assigned_by}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6, fontSize: 12.5, color: 'var(--muted)', fontWeight: 600 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              <Calendar size={12} /> Expected Completion: <strong style={{ color: 'var(--ink)' }}>{t.deadline || 'Today'}</strong>
                             </span>
                             {t.completed_on && (
-                              <span className="small muted">
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} /> Settled on:</span> <b>{t.completed_on}</b>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                <CheckCircle2 size={12} /> Settled on: <strong style={{ color: 'var(--ink)' }}>{t.completed_on}</strong>
                               </span>
                             )}
-                            <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`}>
-                              {isDone ? 'Settled / Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                            </span>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <button
+                            type="button"
+                            className="btn ghost sm"
+                            style={{ fontSize: 13, fontWeight: 600, padding: '6px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                            onClick={() => navigate('/daily-tasks')}
+                          >
+                            <Eye size={14} /> View
+                          </button>
+                          <button
+                            type="button"
                             className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                            style={{ minWidth: '110px' }}
+                            style={{ minWidth: 118, fontSize: 13.5, fontWeight: 700, padding: '7px 14px' }}
                             onClick={() => handleToggleAdminTask(t.id, t.status)}
                           >
                             {isDone ? 'Reopen' : 'Settle Task'}
                           </button>
                           <button
+                            type="button"
                             className="btn ghost sm"
                             style={{ padding: '6px 10px', color: '#ef4444' }}
                             title="Delete task"
                             onClick={() => handleDeleteAdminTask(t.id)}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </div>
