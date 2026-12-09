@@ -103,29 +103,83 @@ export default function DailyTasks() {
     loadData();
   }, [isAdmin]);
 
+  const [togglingIds, setTogglingIds] = useState({});
+
   const handleToggleTaskStatus = async (taskId, currentStatus) => {
+    if (togglingIds[taskId]) return;
     const nextStatus = currentStatus === 'completed' ? 'in_progress' : 'completed';
+    const todayStr = new Date().toISOString().split('T')[0];
+    const previousTasks = tasks;
+
+    setTogglingIds((prev) => ({ ...prev, [taskId]: true }));
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              status: nextStatus,
+              completed_on: nextStatus === 'completed' ? todayStr : '',
+              student_topics: Array.isArray(t.student_topics)
+                ? t.student_topics.map((st) => ({ ...st, completed: nextStatus === 'completed' }))
+                : t.student_topics,
+            }
+          : t
+      )
+    );
+
     try {
-      if (isAdmin) {
-        await fetchWithAuth(`/api/admin/tasks/${taskId}/status/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: nextStatus }),
-        });
-      } else {
-        await fetchWithAuth(`/api/trainer/tasks/${taskId}/status/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: nextStatus }),
-        });
-      }
-      loadData();
+      const endpoint = isAdmin ? `/api/admin/tasks/${taskId}/status/` : `/api/trainer/tasks/${taskId}/status/`;
+      const res = await fetchWithAuth(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                status: res?.status || nextStatus,
+                completed_on: res?.completed_on !== undefined ? (res.completed_on || '') : (nextStatus === 'completed' ? todayStr : ''),
+                student_topics: res?.student_topics || t.student_topics,
+              }
+            : t
+        )
+      );
     } catch (err) {
+      setTasks(previousTasks);
       alert(err.message || 'Error updating task status');
+    } finally {
+      setTogglingIds((prev) => {
+        const next = { ...prev };
+        delete next[taskId];
+        return next;
+      });
     }
   };
 
   const handleToggleTopicItem = async (taskId, itemId) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const previousTasks = tasks;
+
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id !== taskId || !Array.isArray(t.student_topics)) return t;
+        const updatedTopics = t.student_topics.map((st) =>
+          String(st.id) === String(itemId) ? { ...st, completed: !st.completed } : st
+        );
+        const doneCount = updatedTopics.filter((st) => st.completed).length;
+        const derivedStatus =
+          doneCount === updatedTopics.length ? 'completed' : doneCount > 0 ? 'in_progress' : 'pending';
+        return {
+          ...t,
+          student_topics: updatedTopics,
+          status: derivedStatus,
+          completed_on: derivedStatus === 'completed' ? todayStr : '',
+        };
+      })
+    );
+
     try {
       const endpoint = isAdmin ? `/api/admin/tasks/${taskId}/status/` : `/api/trainer/tasks/${taskId}/status/`;
       const res = await fetchWithAuth(endpoint, {
@@ -146,6 +200,7 @@ export default function DailyTasks() {
         )
       );
     } catch (err) {
+      setTasks(previousTasks);
       alert(err.message || 'Error updating student topic');
     }
   };

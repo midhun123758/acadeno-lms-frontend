@@ -348,21 +348,94 @@ export default function MentorDashboard() {
     }
   };
 
+  const [togglingTaskIds, setTogglingTaskIds] = useState({});
+
   const handleToggleTask = async (taskId, currentStatus) => {
+    if (togglingTaskIds[taskId]) return;
     const nextStatus = currentStatus === 'completed' ? 'in_progress' : 'completed';
+    const todayStr = new Date().toISOString().split('T')[0];
+    const previousData = data;
+
+    setTogglingTaskIds((prev) => ({ ...prev, [taskId]: true }));
+    setData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        tasks: (prev.tasks || []).map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                status: nextStatus,
+                completed_on: nextStatus === 'completed' ? todayStr : '',
+                student_topics: Array.isArray(t.student_topics)
+                  ? t.student_topics.map((st) => ({ ...st, completed: nextStatus === 'completed' }))
+                  : t.student_topics,
+              }
+            : t
+        ),
+      };
+    });
+
     try {
-      await fetchWithAuth(`/api/trainer/tasks/${taskId}/status/`, {
+      const res = await fetchWithAuth(`/api/trainer/tasks/${taskId}/status/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus }),
       });
-      loadDashboard(true);
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          tasks: (prev.tasks || []).map((t) =>
+            t.id === taskId
+              ? {
+                  ...t,
+                  status: res?.status || nextStatus,
+                  completed_on: res?.completed_on !== undefined ? (res.completed_on || '') : (nextStatus === 'completed' ? todayStr : ''),
+                  student_topics: res?.student_topics || t.student_topics,
+                }
+              : t
+          ),
+        };
+      });
     } catch (err) {
+      setData(previousData);
       alert(err.message || 'Error updating task status');
+    } finally {
+      setTogglingTaskIds((prev) => {
+        const next = { ...prev };
+        delete next[taskId];
+        return next;
+      });
     }
   };
 
   const handleToggleTopicItem = async (taskId, itemId) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const previousData = data;
+
+    setData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        tasks: (prev.tasks || []).map((t) => {
+          if (t.id !== taskId || !Array.isArray(t.student_topics)) return t;
+          const updatedTopics = t.student_topics.map((st) =>
+            String(st.id) === String(itemId) ? { ...st, completed: !st.completed } : st
+          );
+          const doneCount = updatedTopics.filter((st) => st.completed).length;
+          const derivedStatus =
+            doneCount === updatedTopics.length ? 'completed' : doneCount > 0 ? 'in_progress' : 'pending';
+          return {
+            ...t,
+            student_topics: updatedTopics,
+            status: derivedStatus,
+            completed_on: derivedStatus === 'completed' ? todayStr : '',
+          };
+        }),
+      };
+    });
+
     try {
       const res = await fetchWithAuth(`/api/trainer/tasks/${taskId}/status/`, {
         method: 'POST',
@@ -385,8 +458,8 @@ export default function MentorDashboard() {
           ),
         };
       });
-      loadDashboard(true);
     } catch (err) {
+      setData(previousData);
       alert(err.message || 'Error updating student topic');
     }
   };

@@ -111,17 +111,62 @@ export default function AdminDashboard() {
     loadData();
   }, []);
 
+  const [togglingTaskIds, setTogglingTaskIds] = useState({});
+
   const handleToggleAdminTask = async (taskId, currentStatus) => {
+    if (togglingTaskIds[taskId]) return;
     const nextStatus = currentStatus === 'completed' ? 'in_progress' : 'completed';
+    const todayStr = new Date().toISOString().split('T')[0];
+    const previousData = data;
+
+    setTogglingTaskIds((prev) => ({ ...prev, [taskId]: true }));
+    setData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        trainer_daily_tasks: (prev.trainer_daily_tasks || []).map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                status: nextStatus,
+                completed_on: nextStatus === 'completed' ? todayStr : '',
+              }
+            : t
+        ),
+      };
+    });
+
     try {
-      await fetchWithAuth(`/api/admin/tasks/${taskId}/status/`, {
+      const res = await fetchWithAuth(`/api/admin/tasks/${taskId}/status/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus }),
       });
-      loadData();
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          trainer_daily_tasks: (prev.trainer_daily_tasks || []).map((t) =>
+            t.id === taskId
+              ? {
+                  ...t,
+                  status: res?.status || nextStatus,
+                  completed_on: res?.completed_on !== undefined ? (res.completed_on || '') : (nextStatus === 'completed' ? todayStr : ''),
+                  student_topics: res?.student_topics || t.student_topics,
+                }
+              : t
+          ),
+        };
+      });
     } catch (err) {
+      setData(previousData);
       alert(err.message || 'Error updating task status');
+    } finally {
+      setTogglingTaskIds((prev) => {
+        const next = { ...prev };
+        delete next[taskId];
+        return next;
+      });
     }
   };
 
