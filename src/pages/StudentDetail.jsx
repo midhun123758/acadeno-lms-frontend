@@ -324,17 +324,17 @@ export default function StudentDetail() {
   };
 
   // Load Student Modules & Syllabus Library
-  const loadStudentModules = async () => {
+  const loadStudentModules = async (silent = false) => {
     if (!id) return;
     try {
-      setModulesLoading(true);
+      if (!silent) setModulesLoading(true);
       const res = await fetchWithAuth(`/api/students/${id}/modules/`);
       const list = Array.isArray(res) ? res : (res.results || []);
       setModules(list);
     } catch (err) {
       console.error('Failed to load modules:', err);
     } finally {
-      setModulesLoading(false);
+      if (!silent) setModulesLoading(false);
     }
   };
 
@@ -428,10 +428,21 @@ export default function StudentDetail() {
     }
   };
 
-  // Drag from Course Syllabus Library into Student Modules
+  // Drag from Course Syllabus Library into Student Modules (optimistic)
   const handleDropLibraryModule = async (templateModule) => {
+    const topics = (templateModule.topics || []).map((t) => t.title || t);
+    const prevModules = modules;
+    const tempMod = {
+      id: `temp-${Date.now()}`,
+      title: templateModule.title,
+      weeks: templateModule.weeks || 4,
+      sort_order: modules.length + 1,
+      notes: 'Added from course curriculum syllabus',
+      is_done: false,
+      topics: topics.map((title, idx) => ({ id: `temp-topic-${idx}`, title, is_done: false })),
+    };
+    setModules((prev) => [...prev, tempMod]);
     try {
-      const topics = (templateModule.topics || []).map((t) => t.title || t);
       await fetchWithAuth(`/api/students/${id}/modules/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -444,131 +455,189 @@ export default function StudentDetail() {
           topics: topics,
         }),
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to add syllabus module');
     }
   };
 
-  // Toggle individual topic / syllabus part completion
+  // Toggle individual topic / syllabus part completion (optimistic)
   const handleToggleTopic = async (moduleId, topicId) => {
+    const prevModules = modules;
+    setModules((prev) =>
+      prev.map((m) => {
+        if (m.id !== moduleId || !Array.isArray(m.topics)) return m;
+        const updatedTopics = m.topics.map((tp) =>
+          tp.id === topicId ? { ...tp, is_done: !tp.is_done } : tp
+        );
+        return { ...m, topics: updatedTopics };
+      })
+    );
     try {
       await fetchWithAuth(`/api/students/${id}/modules/${moduleId}/topics/${topicId}/toggle/`, {
         method: 'POST',
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to update topic status');
     }
   };
 
-  // Add a new topic / part to a module
+  // Add a new topic / part to a module (optimistic)
   const handleAddTopic = async (moduleId) => {
     const title = window.prompt('Enter new syllabus part title (e.g. State Management):');
     if (!title || !title.trim()) return;
+    const trimmed = title.trim();
+    const prevModules = modules;
+    setModules((prev) =>
+      prev.map((m) =>
+        m.id === moduleId
+          ? { ...m, topics: [...(m.topics || []), { id: `temp-${Date.now()}`, title: trimmed, is_done: false }] }
+          : m
+      )
+    );
     try {
       await fetchWithAuth(`/api/students/${id}/modules/${moduleId}/topics/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title.trim() }),
+        body: JSON.stringify({ title: trimmed }),
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to add syllabus part');
     }
   };
 
-  // Delete a topic / part from a module
+  // Delete a topic / part from a module (optimistic)
   const handleDeleteTopic = async (e, moduleId, topicId, topicTitle) => {
     e.stopPropagation();
     if (!window.confirm(`Delete part "${topicTitle}"?`)) return;
+    const prevModules = modules;
+    setModules((prev) =>
+      prev.map((m) =>
+        m.id === moduleId
+          ? { ...m, topics: (m.topics || []).filter((tp) => tp.id !== topicId) }
+          : m
+      )
+    );
     try {
       await fetchWithAuth(`/api/students/${id}/modules/${moduleId}/topics/${topicId}/`, {
         method: 'DELETE',
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to delete part');
     }
   };
 
-  // Toggle Module Done / Pending
+  // Toggle Module Done / Pending (optimistic)
   const handleToggleModuleDone = async (mod) => {
+    const prevModules = modules;
+    setModules((prev) =>
+      prev.map((m) => (m.id === mod.id ? { ...m, is_done: !mod.is_done } : m))
+    );
     try {
       await fetchWithAuth(`/api/students/${id}/modules/${mod.id}/`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_done: !mod.is_done }),
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to update module status');
     }
   };
 
-  // Delete Module
+  // Delete Module (optimistic)
   const handleDeleteModule = async (modId) => {
     if (!window.confirm('Are you sure you want to remove this module from the student plan?')) return;
+    const prevModules = modules;
+    setModules((prev) => prev.filter((m) => m.id !== modId));
     try {
       await fetchWithAuth(`/api/students/${id}/modules/${modId}/`, {
         method: 'DELETE',
       });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to delete module');
     }
   };
 
-  // Create or Update Custom Module
+  // Create or Update Custom Module (optimistic + background sync)
   const handleSaveModule = async (e) => {
     e.preventDefault();
     if (!newModuleData.title.trim()) {
       alert('Module title is required');
       return;
     }
-    setSubmittingModule(true);
-    try {
-      const topics = newModuleData.topicsText
-        ? newModuleData.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
-        : [];
+    const topics = newModuleData.topicsText
+      ? newModuleData.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
+      : [];
+    const trimmedTitle = newModuleData.title.trim();
+    const parsedWeeks = parseInt(newModuleData.weeks) || 4;
+    const trimmedNotes = newModuleData.notes.trim();
+    const prevModules = modules;
+    const wasEditing = editingModule;
 
-      if (editingModule) {
-        await fetchWithAuth(`/api/students/${id}/modules/${editingModule.id}/`, {
+    if (wasEditing) {
+      setModules((prev) =>
+        prev.map((m) =>
+          m.id === wasEditing.id ? { ...m, title: trimmedTitle, weeks: parsedWeeks, notes: trimmedNotes } : m
+        )
+      );
+    } else {
+      setModules((prev) => [
+        ...prev,
+        {
+          id: `temp-${Date.now()}`,
+          title: trimmedTitle,
+          weeks: parsedWeeks,
+          sort_order: prev.length + 1,
+          notes: trimmedNotes,
+          is_done: false,
+          topics: topics.map((t, idx) => ({ id: `temp-t-${idx}`, title: t, is_done: false })),
+        },
+      ]);
+    }
+
+    setShowAddModuleModal(false);
+    setEditingModule(null);
+    setNewModuleData({ title: '', weeks: 4, notes: '', topicsText: '' });
+    setSubmittingModule(true);
+
+    try {
+      if (wasEditing) {
+        await fetchWithAuth(`/api/students/${id}/modules/${wasEditing.id}/`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: newModuleData.title.trim(),
-            weeks: parseInt(newModuleData.weeks) || 4,
-            notes: newModuleData.notes.trim(),
+            title: trimmedTitle,
+            weeks: parsedWeeks,
+            notes: trimmedNotes,
           }),
         });
-        alert('Module updated successfully!');
       } else {
         await fetchWithAuth(`/api/students/${id}/modules/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: newModuleData.title.trim(),
-            weeks: parseInt(newModuleData.weeks) || 4,
-            sort_order: modules.length + 1,
-            notes: newModuleData.notes.trim(),
+            title: trimmedTitle,
+            weeks: parsedWeeks,
+            sort_order: prevModules.length + 1,
+            notes: trimmedNotes,
             topics: topics,
           }),
         });
-        alert('New custom module added to student syllabus!');
       }
-      setShowAddModuleModal(false);
-      setEditingModule(null);
-      setNewModuleData({ title: '', weeks: 4, notes: '', topicsText: '' });
-      loadStudentModules();
-      loadStudentDetail();
+      loadStudentModules(true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to save module');
     } finally {
       setSubmittingModule(false);

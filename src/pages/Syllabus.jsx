@@ -54,16 +54,18 @@ export default function Syllabus() {
   }, []);
 
   // 2. Fetch modules when selected course or duration changes
-  const loadModules = (courseId, duration) => {
+  const loadModules = (courseId, duration, silent = false) => {
     if (!courseId) return;
-    setModulesLoading(true);
+    if (!silent) setModulesLoading(true);
     fetchWithAuth(`/api/admin/syllabus/?domain=${courseId}&duration=${duration}`)
       .then((data) => {
         const list = Array.isArray(data) ? data : (data.results || []);
         setModules(list);
       })
       .catch((err) => setError(err.message || 'Failed to load syllabus modules'))
-      .finally(() => setModulesLoading(false));
+      .finally(() => {
+        if (!silent) setModulesLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -73,27 +75,35 @@ export default function Syllabus() {
     }
   }, [selectedCourseId, selectedDuration]);
 
-  // 3. Toggle module completion
+  // 3. Toggle module completion (optimistic)
   const handleToggleModule = async (moduleId) => {
+    const prevModules = modules;
+    setModules((prev) =>
+      prev.map((m) => (m.id === moduleId ? { ...m, is_done: !m.is_done } : m))
+    );
     try {
       await fetchWithAuth(`/api/admin/syllabus/${moduleId}/toggle/`, {
         method: 'POST',
       });
-      loadModules(selectedCourseId, selectedDuration);
+      loadModules(selectedCourseId, selectedDuration, true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to update module status');
     }
   };
 
-  // Delete module from master curriculum
+  // Delete module from master curriculum (optimistic)
   const handleDeleteModule = async (moduleId, title) => {
     if (!window.confirm(`Delete module "${title}" from master course syllabus?`)) return;
+    const prevModules = modules;
+    setModules((prev) => prev.filter((m) => m.id !== moduleId));
     try {
       await fetchWithAuth(`/api/admin/syllabus/${moduleId}/`, {
         method: 'DELETE',
       });
-      loadModules(selectedCourseId, selectedDuration);
+      loadModules(selectedCourseId, selectedDuration, true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to delete module');
     }
   };
@@ -136,39 +146,53 @@ export default function Syllabus() {
   };
 
 
-  // 4. Add new module
+  // 4. Add new module (optimistic + background sync)
   const handleAddModule = async (e) => {
     e.preventDefault();
     if (!newModule.title.trim()) {
       alert('Module title is required');
       return;
     }
-    setSubmitting(true);
-    try {
-      const topicsList = newModule.topicsText
-        ? newModule.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
-        : [];
-      const formData = new FormData();
-      formData.append('domain', String(parseInt(selectedCourseId)));
-      formData.append('course_id', String(parseInt(selectedCourseId)));
-      formData.append('duration_months', String(parseInt(selectedDuration)));
-      formData.append('title', newModule.title.trim());
-      formData.append('weeks', String(parseInt(newModule.weeks) || 4));
-      formData.append('order', String(parseInt(newModule.order) || (modules.length + 1)));
-      formData.append('topics', JSON.stringify(topicsList));
-      if (newModule.pdfFile) {
-        formData.append('pdf_file', newModule.pdfFile);
-      }
+    const topicsList = newModule.topicsText
+      ? newModule.topicsText.split(',').map((t) => t.trim()).filter(Boolean)
+      : [];
+    const formData = new FormData();
+    formData.append('domain', String(parseInt(selectedCourseId)));
+    formData.append('course_id', String(parseInt(selectedCourseId)));
+    formData.append('duration_months', String(parseInt(selectedDuration)));
+    formData.append('title', newModule.title.trim());
+    formData.append('weeks', String(parseInt(newModule.weeks) || 4));
+    formData.append('order', String(parseInt(newModule.order) || (modules.length + 1)));
+    formData.append('topics', JSON.stringify(topicsList));
+    if (newModule.pdfFile) {
+      formData.append('pdf_file', newModule.pdfFile);
+    }
 
+    const prevModules = modules;
+    const tempId = `temp-${Date.now()}`;
+    const optimisticModule = {
+      id: tempId,
+      title: newModule.title.trim(),
+      weeks: parseInt(newModule.weeks) || 4,
+      order: parseInt(newModule.order) || (modules.length + 1),
+      topics: topicsList,
+      is_done: false,
+      pdf_url: null,
+    };
+
+    setModules((prev) => [...prev, optimisticModule]);
+    setShowAddModal(false);
+    setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '', pdfFile: null });
+    setSubmitting(true);
+
+    try {
       await fetchWithAuth('/api/admin/syllabus/', {
         method: 'POST',
         body: formData,
       });
-      alert('Module added to syllabus!');
-      setShowAddModal(false);
-      setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '', pdfFile: null });
-      loadModules(selectedCourseId, selectedDuration);
+      loadModules(selectedCourseId, selectedDuration, true);
     } catch (err) {
+      setModules(prevModules);
       alert(err.message || 'Failed to add module');
     } finally {
       setSubmitting(false);
@@ -185,7 +209,7 @@ export default function Syllabus() {
         method: 'PATCH',
         body: formData,
       });
-      loadModules(selectedCourseId, selectedDuration);
+      loadModules(selectedCourseId, selectedDuration, true);
     } catch (err) {
       alert(err.message || 'Failed to upload PDF');
     } finally {
