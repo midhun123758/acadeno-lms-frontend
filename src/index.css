@@ -45,6 +45,7 @@
 
 html {
   height: 100%;
+  overflow: hidden;
   overscroll-behavior: none;
   background: linear-gradient(135deg, rgba(235, 231, 243, 0.58), rgba(242, 240, 247, 0.65)), url('/bg-waves.jpg') center / cover no-repeat fixed;
   background-color: var(--frame);
@@ -56,9 +57,9 @@ body {
   color: var(--ink);
   font: 17px/1.5 var(--f-body);
   padding: 0;
-  min-height: 100%;
+  height: 100%;
   width: 100%;
-  overflow-x: hidden;
+  overflow: hidden;
   overscroll-behavior: none;
 }
 
