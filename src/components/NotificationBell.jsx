@@ -149,15 +149,20 @@ export default function NotificationBell() {
     loadNotifications();
 
     let unmounted = false;
+    let consecutiveRejects = 0;
+
     const connectWebSocket = () => {
       const token = localStorage.getItem('access_token');
       if (!token || unmounted) return;
 
       const wsUrl = getWsUrl(`/ws/notifications/?token=${encodeURIComponent(token)}`);
       const ws = new WebSocket(wsUrl);
+      let opened = false;
       wsRef.current = ws;
 
       ws.onopen = () => {
+        opened = true;
+        consecutiveRejects = 0;
         if (!unmounted) setWsConnected(true);
       };
 
@@ -196,11 +201,26 @@ export default function NotificationBell() {
         }
       };
 
-      ws.onclose = (event) => {
+      ws.onclose = async (event) => {
         if (unmounted) return;
         setWsConnected(false);
         // Do not loop-reconnect when rejected for invalid/expired JWT (4001) or clean close (1000)
         if (event?.code === 4001 || event?.code === 1000) return;
+
+        // If handshake was rejected before opening (browser reports 1006 instead of 4001),
+        // try refreshing the access token once via loadNotifications(), then back off and stop after 2 failures.
+        if (!opened) {
+          consecutiveRejects += 1;
+          if (consecutiveRejects === 1) {
+            await loadNotifications();
+            if (!unmounted && localStorage.getItem('access_token')) {
+              reconnectTimerRef.current = setTimeout(connectWebSocket, 1000);
+            }
+            return;
+          }
+          if (consecutiveRejects >= 2) return;
+        }
+
         reconnectTimerRef.current = setTimeout(connectWebSocket, 5000);
       };
 
