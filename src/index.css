@@ -115,7 +115,8 @@ svg.i {
   max-width: 100%;
   width: 100%;
   margin: 0;
-  background: var(--frame) url('/bg-waves.jpg') center / cover no-repeat;
+  background: linear-gradient(135deg, rgba(235, 231, 243, 0.58), rgba(242, 240, 247, 0.65)), url('/bg-waves.jpg') center / cover no-repeat;
+  background-color: var(--frame);
   border-radius: 0;
   padding: 20px 24px;
   display: grid;
