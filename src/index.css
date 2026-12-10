@@ -45,8 +45,7 @@
 
 body {
   margin: 0;
-  background: linear-gradient(135deg, rgba(235, 231, 243, 0.58), rgba(242, 240, 247, 0.65)), url('/bg-waves.jpg') center / cover no-repeat fixed;
-  background-color: var(--frame);
+  background: var(--frame);
   color: var(--ink);
   font: 17px/1.5 var(--f-body);
   padding: 0;
@@ -116,17 +115,17 @@ svg.i {
   max-width: 100%;
   width: 100%;
   margin: 0;
-  background: transparent;
+  background: linear-gradient(135deg, rgba(235, 231, 243, 0.58), rgba(242, 240, 247, 0.65)), url('/bg-waves.jpg') center / cover no-repeat fixed;
+  background-color: var(--frame);
   border-radius: 0;
   padding: 20px 24px;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   gap: 22px;
   box-shadow: none;
-  height: auto;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: visible;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   transition: grid-template-columns 0.34s cubic-bezier(0.4, 0, 0.2, 1), gap 0.34s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -219,12 +218,12 @@ svg.i {
   border-radius: 20px;
   padding: 20px 12px 16px;
   color: #fff;
-  position: relative;
-  top: 0;
+  position: sticky;
+  top: 18px;
   align-self: start;
-  height: auto;
-  min-height: calc(100vh - 40px);
-  overflow-y: visible;
+  height: calc(100vh - 36px);
+  min-height: 540px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -345,15 +344,24 @@ svg.i {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  height: auto;
-  overflow: visible;
-  padding-top: 0;
-  padding-right: 4px;
-  padding-bottom: 12px;
+  height: calc(100vh - 36px);
+  height: calc(100dvh - 36px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 20px 24px;
+}
+
+#view {
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .top {
   position: relative;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -361,7 +369,6 @@ svg.i {
   gap: 8px 14px;
   min-height: 50px;
   padding: 8px 16px;
-  margin-bottom: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
