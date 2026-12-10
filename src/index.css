@@ -115,12 +115,12 @@ svg.i {
   max-width: 100%;
   width: 100%;
   margin: 0;
-  background: var(--frame);
+  background: var(--frame) url('/bg-waves.jpg') center / cover no-repeat;
   border-radius: 0;
-  padding: 18px 24px;
+  padding: 20px 24px;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  gap: 20px;
+  gap: 22px;
   box-shadow: none;
   height: 100vh;
   height: 100dvh;
@@ -227,6 +227,7 @@ svg.i {
   flex-direction: column;
   gap: 22px;
   min-width: 0;
+  box-shadow: 0 14px 34px rgba(82, 43, 165, 0.22);
   transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), padding 0.34s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -347,7 +348,8 @@ svg.i {
   overflow-y: auto;
   overflow-x: hidden;
   padding-top: 0;
-  padding-right: 6px;
+  padding-right: 4px;
+  padding-bottom: 12px;
 }
 
 .top {
