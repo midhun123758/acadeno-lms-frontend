@@ -311,9 +311,15 @@ export default function MentorDashboard() {
       return;
     }
 
+    const previousPending = pendingAttChanges;
+    const count = recordsToSubmit.length;
+    setPendingAttChanges({});
+    setAttSuccessMsg(`Attendance updated for ${count} student(s) on ${selectedAttDate}!`);
+    setTimeout(() => setAttSuccessMsg(''), 5000);
     setSubmittingAtt(true);
+
     try {
-      const res = await fetchWithAuth('/api/trainer/attendance/', {
+      await fetchWithAuth('/api/trainer/attendance/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -321,14 +327,11 @@ export default function MentorDashboard() {
           records: recordsToSubmit,
         }),
       });
-
-      const count = res.updated_count || recordsToSubmit.length;
-      setPendingAttChanges({});
-      setAttSuccessMsg(`Attendance submitted for ${count} students on ${selectedAttDate}!`);
-      setTimeout(() => setAttSuccessMsg(''), 5000);
       loadDayAttendance(selectedAttDate, true);
       loadDashboard(true);
     } catch (err) {
+      setPendingAttChanges(previousPending);
+      setAttSuccessMsg('');
       alert(err.message || 'Error submitting attendance');
     } finally {
       setSubmittingAtt(false);

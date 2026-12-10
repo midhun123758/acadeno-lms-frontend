@@ -212,7 +212,7 @@ export default function Attendance() {
     });
   };
 
-  // Single batch API call that submits all staged student attendance changes
+  // Single batch API call that submits all staged student attendance changes (optimistic)
   const handleSubmitRoster = async () => {
     const recordsToSubmit = Object.values(pendingChanges);
     if (recordsToSubmit.length === 0) {
@@ -220,9 +220,15 @@ export default function Attendance() {
       return;
     }
 
+    const previousPending = pendingChanges;
+    const count = recordsToSubmit.length;
+    setPendingChanges({});
+    setRosterSuccessMessage(`✓ Attendance updated for ${count} student(s) on ${rosterDate}!`);
+    setTimeout(() => setRosterSuccessMessage(''), 5000);
     setSubmittingRoster(true);
+
     try {
-      const res = await fetchWithAuth('/api/trainer/attendance/', {
+      await fetchWithAuth('/api/trainer/attendance/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -230,14 +236,11 @@ export default function Attendance() {
           records: recordsToSubmit,
         }),
       });
-
-      const count = res.updated_count || recordsToSubmit.length;
-      setPendingChanges({});
-      setRosterSuccessMessage(`✓ Successfully submitted attendance for ${count} student(s) on ${rosterDate}!`);
-      setTimeout(() => setRosterSuccessMessage(''), 6000);
       loadRoster(rosterDate, true);
       setReloadTrigger((p) => p + 1);
     } catch (err) {
+      setPendingChanges(previousPending);
+      setRosterSuccessMessage('');
       alert(err.message || 'Failed to submit attendance');
     } finally {
       setSubmittingRoster(false);
