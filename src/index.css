@@ -607,6 +607,8 @@ svg.i {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 8px;
   border: 0;
   border-radius: 999px;
