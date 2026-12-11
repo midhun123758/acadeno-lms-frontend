@@ -23,6 +23,18 @@ export default function Students() {
   const [courseFilter, setCourseFilter] = useState('ALL');
   const [selectedTrainerId, setSelectedTrainerId] = useState('ALL');
   const [statusTabFilter, setStatusTabFilter] = useState(() => searchParams.get('status') || 'ALL');
+  const highlightId = searchParams.get('highlight');
+  const highlightName = searchParams.get('highlightName');
+
+  const isHighlightedStudent = (s) => {
+    if (highlightId && String(s.id) === String(highlightId)) return true;
+    if (highlightName) {
+      const target = highlightName.trim().toLowerCase();
+      const sName = (s.full_name || s.name || '').trim().toLowerCase();
+      if (sName && sName === target) return true;
+    }
+    return false;
+  };
   const [sortBy, setSortBy] = useState('name_asc');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -335,8 +347,14 @@ export default function Students() {
     return matchesSearch && matchesCourse && matchesTrainer && matchesStatus;
   });
 
-  // Sort students (keep newly enrolled / pending verification students at the top)
+  // Sort students (pin the notified student at #1, then newest pending enrollments)
   const sortedStudents = [...filteredStudents].sort((a, b) => {
+    const aHighlighted = isHighlightedStudent(a);
+    const bHighlighted = isHighlightedStudent(b);
+    if (aHighlighted !== bHighlighted) {
+      return aHighlighted ? -1 : 1;
+    }
+
     const aIsNew = a._optimistic || a.status === 'pending_verification' || a.status === 'pending';
     const bIsNew = b._optimistic || b.status === 'pending_verification' || b.status === 'pending';
     if (aIsNew !== bIsNew) {
@@ -1074,7 +1092,7 @@ export default function Students() {
                   const pct = att.percentage !== undefined ? att.percentage : 100;
                   const today = att.today_status || 'unmarked';
 
-                  const isNewPending = s._optimistic || s.status === 'pending_verification' || s.status === 'pending';
+                  const isRowHighlighted = isHighlightedStudent(s);
 
                   return (
                     <tr
@@ -1083,8 +1101,8 @@ export default function Students() {
                         borderBottom: '1px solid var(--line)',
                         transition: 'background 0.2s',
                         cursor: 'pointer',
-                        background: isNewPending ? 'rgba(254, 243, 199, 0.48)' : undefined,
-                        boxShadow: isNewPending ? 'inset 3px 0 0 #d97706' : undefined,
+                        background: isRowHighlighted ? 'rgba(254, 243, 199, 0.55)' : undefined,
+                        boxShadow: isRowHighlighted ? 'inset 3px 0 0 #d97706' : undefined,
                       }}
                       onClick={() => navigate(`/students/${s.id}`)}
                     >

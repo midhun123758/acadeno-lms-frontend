@@ -274,7 +274,14 @@ export default function NotificationBell() {
       text.includes('enrollment verification') ||
       (text.includes('enroll') && text.includes('student') && !text.includes('approved'))
     ) {
-      return '/students?status=pending_verification';
+      if (notif.link && notif.link.includes('highlight=')) {
+        return notif.link;
+      }
+      const match = (notif.message || '').match(/submitted\s+(.+?)\s+for enrollment/i);
+      const studentName = match ? match[1].trim() : '';
+      return studentName
+        ? `/students?status=pending_verification&highlightName=${encodeURIComponent(studentName)}`
+        : '/students?status=pending_verification';
     }
     return notif.link || null;
   };
