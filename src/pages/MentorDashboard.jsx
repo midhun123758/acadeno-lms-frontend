@@ -841,19 +841,19 @@ export default function MentorDashboard() {
             ) : (
               <>
               <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: 10, minHeight: totalAttPages > 1 ? 560 : 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 16 }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13.5 }}>
                   <thead>
-                    <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', color: 'var(--ink)' }}>
-                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700 }}>Student</th>
-                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700 }}>Course / Track</th>
-                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700, textAlign: 'center', width: 150 }}>Status</th>
-                      <th style={{ padding: '14px 16px', fontSize: 15, fontWeight: 700, textAlign: 'right' }}>Marking Action</th>
+                    <tr style={{ background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', color: 'var(--muted)' }}>
+                      <th style={{ padding: '11px 14px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>Student</th>
+                      <th style={{ padding: '11px 14px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase' }}>Course / Track</th>
+                      <th style={{ padding: '11px 14px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', textAlign: 'center', width: 135 }}>Status</th>
+                      <th style={{ padding: '11px 14px', fontSize: 12, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', textAlign: 'right' }}>Marking Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {paginatedAttendance.length === 0 ? (
                       <tr>
-                        <td colSpan={4} style={{ padding: 24, textAlign: 'center', color: 'var(--muted)', fontSize: 16, fontWeight: 600 }}>
+                        <td colSpan={4} style={{ padding: 24, textAlign: 'center', color: 'var(--muted)', fontSize: 14, fontWeight: 600 }}>
                           No students found.
                         </td>
                       </tr>
@@ -868,21 +868,21 @@ export default function MentorDashboard() {
 
                         return (
                           <tr key={sId} style={{ borderBottom: '1px solid var(--line)', background: pendingAttChanges[sId] ? '#ede9fe' : 'var(--surface)' }}>
-                            <td style={{ padding: '14px 16px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <span className="av sm" style={{ '--h': 210, fontWeight: 700 }}>
+                            <td style={{ padding: '11px 14px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <span className="av sm" style={{ '--h': 210, fontWeight: 700, flexShrink: 0 }}>
                                   {(s.name || 'S').slice(0, 2).toUpperCase()}
                                 </span>
-                                <div>
-                                  <b style={{ color: 'var(--ink)', fontSize: 17, fontWeight: 700 }}>{s.name}</b>
-                                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--muted)' }}>{s.reg_no || `STU-${sId}`}</div>
+                                <div style={{ minWidth: 0 }}>
+                                  <b style={{ color: 'var(--ink)', fontSize: 14, fontWeight: 700, display: 'block', whiteSpace: 'nowrap' }}>{s.name}</b>
+                                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>{s.reg_no || `STU-${sId}`}</div>
                                 </div>
                               </div>
                             </td>
-                            <td style={{ padding: '14px 16px', color: 'var(--ink)', fontSize: 16, fontWeight: 600 }}>
+                            <td style={{ padding: '11px 14px', color: 'var(--ink)', fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap' }}>
                               {s.track || s.course_name || 'General'}
                             </td>
-                            <td style={{ padding: '14px 16px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
+                            <td style={{ padding: '11px 14px', textAlign: 'center', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>
                               <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                                 {isPresent && (
                                   <span style={{ minWidth: 108, height: 28, padding: '0 10px', borderRadius: 999, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, background: '#dcfce7', border: '1px solid #bbf7d0', color: '#15803d', whiteSpace: 'nowrap' }}>
@@ -911,12 +911,12 @@ export default function MentorDashboard() {
                                 )}
                               </div>
                             </td>
-                            <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                              <div style={{ display: 'inline-flex', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <td style={{ padding: '11px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                                 <button
                                   type="button"
                                   className={`btn sm ${isPresent ? '' : 'ghost'}`}
-                                  style={{ padding: '9px 18px', fontSize: 16, fontWeight: 700, background: isPresent ? '#10b981' : 'transparent', borderColor: '#10b981', color: isPresent ? '#fff' : '#10b981' }}
+                                  style={{ padding: '6px 12px', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', background: isPresent ? '#10b981' : 'transparent', borderColor: '#10b981', color: isPresent ? '#fff' : '#10b981' }}
                                   onClick={() => handleMarkAttendance(sId, 'present')}
                                 >
                                   Present
@@ -924,7 +924,7 @@ export default function MentorDashboard() {
                                 <button
                                   type="button"
                                   className={`btn sm ${isLate ? 'warn' : 'ghost'}`}
-                                  style={{ padding: '9px 18px', fontSize: 16, fontWeight: 700, background: isLate ? '#f59e0b' : 'transparent', borderColor: '#f59e0b', color: isLate ? '#fff' : '#b45309' }}
+                                  style={{ padding: '6px 12px', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', background: isLate ? '#f59e0b' : 'transparent', borderColor: '#f59e0b', color: isLate ? '#fff' : '#b45309' }}
                                   onClick={() => handleMarkAttendance(sId, 'late')}
                                 >
                                   Late
@@ -932,7 +932,7 @@ export default function MentorDashboard() {
                                 <button
                                   type="button"
                                   className={`btn sm ${isHalfDay ? '' : 'ghost'}`}
-                                  style={{ padding: '9px 18px', fontSize: 16, fontWeight: 700, background: isHalfDay ? '#ea580c' : 'transparent', borderColor: '#ea580c', color: isHalfDay ? '#fff' : '#ea580c' }}
+                                  style={{ padding: '6px 12px', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', background: isHalfDay ? '#ea580c' : 'transparent', borderColor: '#ea580c', color: isHalfDay ? '#fff' : '#ea580c' }}
                                   onClick={() => handleMarkAttendance(sId, 'halfday')}
                                 >
                                   Half Day
@@ -940,7 +940,7 @@ export default function MentorDashboard() {
                                 <button
                                   type="button"
                                   className={`btn sm ${isAbsent ? 'bad' : 'ghost'}`}
-                                  style={{ padding: '9px 18px', fontSize: 16, fontWeight: 700, background: isAbsent ? '#ef4444' : 'transparent', borderColor: '#ef4444', color: isAbsent ? '#fff' : '#dc2626' }}
+                                  style={{ padding: '6px 12px', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', background: isAbsent ? '#ef4444' : 'transparent', borderColor: '#ef4444', color: isAbsent ? '#fff' : '#dc2626' }}
                                   onClick={() => handleMarkAttendance(sId, 'absent')}
                                 >
                                   Absent
