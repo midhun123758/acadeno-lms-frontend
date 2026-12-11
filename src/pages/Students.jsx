@@ -116,67 +116,96 @@ export default function Students() {
       alert('Student name is required');
       return;
     }
-    setSubmitting(true);
-    try {
-      const payload = new FormData();
-      payload.append('name', formData.name.trim());
-      payload.append('username', formData.username.trim() || formData.name.trim().toLowerCase().replace(/\s+/g, '.'));
-      payload.append('email', formData.email.trim());
-      payload.append('phone', formData.phone.trim());
-      if (formData.trainer_id) payload.append('trainer_id', formData.trainer_id);
-      if (formData.course_id) payload.append('course', formData.course_id);
-      payload.append('track', formData.track.trim());
-      payload.append('resume_url', formData.resume_url.trim());
-      payload.append('linkedin_url', formData.linkedin_url.trim());
-      payload.append('github_url', formData.github_url.trim());
-      if (formData.resume_file) {
-        payload.append('resume_file', formData.resume_file);
-      }
 
-      await fetchWithAuth('/api/students/', {
+    const trimmedName = formData.name.trim();
+    const trimmedUsername = formData.username.trim() || trimmedName.toLowerCase().replace(/\s+/g, '.');
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+    const trimmedTrack = formData.track.trim();
+    const selectedCourse = courses.find((c) => String(c.id) === String(formData.course_id));
+    const selectedTrainer = trainers.find((t) => String(t.id) === String(formData.trainer_id));
+
+    const payload = new FormData();
+    payload.append('name', trimmedName);
+    payload.append('username', trimmedUsername);
+    payload.append('email', trimmedEmail);
+    payload.append('phone', trimmedPhone);
+    if (formData.trainer_id) payload.append('trainer_id', formData.trainer_id);
+    if (formData.course_id) payload.append('course', formData.course_id);
+    payload.append('track', trimmedTrack);
+    payload.append('resume_url', formData.resume_url.trim());
+    payload.append('linkedin_url', formData.linkedin_url.trim());
+    payload.append('github_url', formData.github_url.trim());
+    if (formData.resume_file) {
+      payload.append('resume_file', formData.resume_file);
+    }
+
+    const myTrainerCourseId =
+      isTrainer && user
+        ? (
+            trainers.find(
+              (t) =>
+                (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+                (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+            )?.domain_id ||
+            trainers.find(
+              (t) =>
+                (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+                (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+            )?.course_id
+          )
+        : null;
+
+    const tempId = `temp-${Date.now()}`;
+    const optimisticStudent = {
+      id: tempId,
+      name: trimmedName,
+      full_name: trimmedName,
+      username: trimmedUsername,
+      email: trimmedEmail,
+      phone: trimmedPhone,
+      course: formData.course_id ? Number(formData.course_id) : null,
+      domain_name: selectedCourse?.name || 'Course',
+      course_name: selectedCourse?.name || 'Course',
+      track: trimmedTrack || 'Full Stack Track',
+      trainer_id: formData.trainer_id ? Number(formData.trainer_id) : null,
+      trainer_name: selectedTrainer?.full_name || selectedTrainer?.name || 'Faculty',
+      status: isTrainer ? 'pending' : 'active',
+      initials: trimmedName.slice(0, 2).toUpperCase(),
+      attendance: { today_status: 'unmarked', percentage: 0.0, present_count: 0, total_sessions: 0 },
+      progress_percent: 0,
+      _optimistic: true,
+    };
+
+    // Close modal & update UI immediately for instant UX
+    setStudents((prev) => [optimisticStudent, ...prev]);
+    setShowAddModal(false);
+    setFormData({
+      name: '',
+      username: '',
+      email: '',
+      phone: '',
+      trainer_id: isTrainer ? formData.trainer_id : trainers[0]?.id || '',
+      course_id: myTrainerCourseId || courses[0]?.id || '',
+      track: 'Full Stack Track',
+      resume_url: '',
+      resume_file: null,
+      linkedin_url: '',
+      github_url: '',
+    });
+
+    try {
+      const created = await fetchWithAuth('/api/students/', {
         method: 'POST',
         body: payload,
       });
-      if (isTrainer) {
-        alert('Student data submitted successfully! Institute Admin will verify and finalize enrollment.');
-      } else {
-        alert('Student enrolled and activated successfully!');
+      if (created && created.id) {
+        setStudents((prev) => prev.map((s) => (s.id === tempId ? created : s)));
       }
-      const myTrainerCourseId =
-        isTrainer && user
-          ? (
-              trainers.find(
-                (t) =>
-                  (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
-                  (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
-              )?.domain_id ||
-              trainers.find(
-                (t) =>
-                  (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
-                  (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
-              )?.course_id
-            )
-          : null;
-
-      setShowAddModal(false);
-      setFormData({
-        name: '',
-        username: '',
-        email: '',
-        phone: '',
-        trainer_id: isTrainer ? formData.trainer_id : trainers[0]?.id || '',
-        course_id: myTrainerCourseId || courses[0]?.id || '',
-        track: 'Full Stack Track',
-        resume_url: '',
-        resume_file: null,
-        linkedin_url: '',
-        github_url: '',
-      });
       loadStudents();
     } catch (err) {
+      setStudents((prev) => prev.filter((s) => s.id !== tempId));
       alert(err.message || 'Failed to enroll student');
-    } finally {
-      setSubmitting(false);
     }
   };
 
