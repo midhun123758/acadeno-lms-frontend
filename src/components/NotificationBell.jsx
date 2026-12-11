@@ -17,6 +17,8 @@ export default function NotificationBell() {
   const dropdownRef = useRef(null);
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);
+  const notifInFlightRef = useRef(false);
+  const lastNotifFetchRef = useRef(0);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -133,7 +135,13 @@ export default function NotificationBell() {
     };
   }, []);
 
-  const loadNotifications = async () => {
+  const loadNotifications = async (force = false) => {
+    const now = Date.now();
+    if (notifInFlightRef.current) return;
+    if (!force && now - lastNotifFetchRef.current < 1500) return;
+
+    notifInFlightRef.current = true;
+    lastNotifFetchRef.current = now;
     try {
       const res = await fetchWithAuth('/api/notifications/');
       if (res && Array.isArray(res.results)) {
@@ -142,6 +150,8 @@ export default function NotificationBell() {
       }
     } catch {
       // Non-critical if user is logging out
+    } finally {
+      notifInFlightRef.current = false;
     }
   };
 

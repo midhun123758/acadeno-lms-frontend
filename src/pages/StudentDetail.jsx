@@ -5,7 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import { Edit3, BookOpen, Mail, Phone, UserCheck, Calendar, Globe, Code2, FileText, Trash2, Plus, ShieldCheck, ClipboardList } from 'lucide-react';
 
 import AttendanceDonutChart from '../components/AttendanceDonutChart';
-import { fetchWithAuth } from '../api';
+import { fetchWithAuth, getCachedData } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 export default function StudentDetail() {
@@ -14,14 +14,18 @@ export default function StudentDetail() {
   const { user } = useAuth();
   const isTrainer = (user?.role || '').toLowerCase() === 'trainer' || (user?.role || '').toLowerCase() === 'mentor';
 
-  const [student, setStudent] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedStudent = id ? getCachedData(`/api/students/${id}/`) : null;
+  const cachedModules = id ? getCachedData(`/api/students/${id}/modules/`) : null;
+  const cachedModulesList = cachedModules ? (Array.isArray(cachedModules) ? cachedModules : (cachedModules.results || [])) : [];
+
+  const [student, setStudent] = useState(cachedStudent);
+  const [loading, setLoading] = useState(!cachedStudent);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('attendance'); // 'attendance' | 'syllabus' | 'academic' | 'mocks'
   const [timeframe, setTimeframe] = useState('all'); // 'week' | 'month' | 'all' (default to all so complete data is shown)
 
   // Custom Syllabus & Drag-and-Drop Modules State
-  const [modules, setModules] = useState([]);
+  const [modules, setModules] = useState(cachedModulesList);
   const [availableSyllabus, setAvailableSyllabus] = useState([]);
   const [modulesLoading, setModulesLoading] = useState(false);
   const [assigningDuration, setAssigningDuration] = useState(false);
@@ -190,9 +194,9 @@ export default function StudentDetail() {
     }
   };
 
-  const loadStudentDetail = async () => {
+  const loadStudentDetail = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
       const data = await fetchWithAuth(`/api/students/${id}/`);
       setStudent(data);
@@ -210,9 +214,9 @@ export default function StudentDetail() {
         resume_url: data.resume_url || '',
       });
     } catch (err) {
-      setError(err.message || 'Failed to load student details');
+      if (!silent) setError(err.message || 'Failed to load student details');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -360,8 +364,10 @@ export default function StudentDetail() {
 
   useEffect(() => {
     if (id) {
-      loadStudentDetail();
-      loadStudentModules();
+      const hasCachedDetail = Boolean(getCachedData(`/api/students/${id}/`));
+      const hasCachedMods = Boolean(getCachedData(`/api/students/${id}/modules/`));
+      loadStudentDetail(hasCachedDetail);
+      loadStudentModules(hasCachedMods);
     }
   }, [id]);
 
