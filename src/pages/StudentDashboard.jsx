@@ -1,20 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import Layout from '../components/Layout';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { fetchWithAuth } from '../api';
-import { Award, CalendarCheck, Briefcase, FileText } from 'lucide-react';
+import { CalendarCheck, Briefcase } from 'lucide-react';
 
 export default function StudentDashboard() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    fetchWithAuth('/api/dashboard/student/')
-      .then((res) => setData(res))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+  const {
+    data,
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: ['student-dashboard'],
+    queryFn: () => fetchWithAuth('/api/dashboard/student/'),
+  });
+  const error = queryError ? queryError.message : '';
 
   if (loading) {
     return (

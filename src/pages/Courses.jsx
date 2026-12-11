@@ -1,13 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Layout from '../components/Layout';
-import LoadingSpinner from '../components/LoadingSpinner';
 import { fetchWithAuth } from '../api';
 
 export default function Courses() {
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -24,20 +22,17 @@ export default function Courses() {
 
   const navigate = useNavigate();
 
-  const loadCourses = () => {
-    setLoading(true);
-    fetchWithAuth('/api/admin/courses/')
-      .then((data) => {
-        const list = Array.isArray(data) ? data : (data.results || []);
-        setCourses(list);
-      })
-      .catch((err) => setError(err.message || 'Failed to load courses'))
-      .finally(() => setLoading(false));
-  };
+  const { data: courses = [], isLoading: loading } = useQuery({
+    queryKey: ['courses'],
+    queryFn: async () => {
+      const data = await fetchWithAuth('/api/admin/courses/');
+      return Array.isArray(data) ? data : (data.results || []);
+    },
+  });
 
-  useEffect(() => {
-    loadCourses();
-  }, []);
+  const loadCourses = () => {
+    queryClient.invalidateQueries({ queryKey: ['courses'] });
+  };
 
   const handleCreateCourse = async (e) => {
     e.preventDefault();

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Layout from '../components/Layout';
 import { Users, Search, FileText, ShieldCheck, CheckCheck, Clock, Ban, Trash2, Award, MoreHorizontal, ChevronLeft, ChevronRight, Eye, AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 
@@ -9,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 export default function Students() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const cachedStudents = getCachedData('/api/students/');
   const cachedStudentList = cachedStudents ? (Array.isArray(cachedStudents) ? cachedStudents : cachedStudents.results || []) : [];
@@ -62,66 +64,89 @@ export default function Students() {
 
   const isTrainer = user?.role === 'MENTOR' || user?.role === 'TRAINER';
 
-  const loadStudents = async () => {
-    try {
-      setLoading(true);
-      setError('');
+  const {
+    data: queriedStudents,
+    isLoading: studentsLoading,
+    error: studentsQueryError,
+  } = useQuery({
+    queryKey: ['students'],
+    queryFn: async () => {
       const data = await fetchWithAuth('/api/students/');
-      const list = Array.isArray(data) ? data : (data.results || []);
-      setStudents(list);
-    } catch (err) {
-      setError(err.message || 'Failed to load students');
-    } finally {
-      setLoading(false);
-    }
-  };
+      return Array.isArray(data) ? data : (data.results || []);
+    },
+  });
 
-  const loadTrainers = async () => {
-    try {
+  const { data: queriedTrainers } = useQuery({
+    queryKey: ['trainers'],
+    queryFn: async () => {
       const data = await fetchWithAuth('/api/trainers/');
-      const list = Array.isArray(data) ? data : (data.results || []);
-      setTrainers(list);
-      if (isTrainer && user) {
-        const me = list.find(
-          (t) =>
-            (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
-            (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
-        );
-        const myCourseId = me?.domain_id || me?.course_id;
-        setFormData((prev) => ({
-          ...prev,
-          trainer_id: me?.id || prev.trainer_id,
-          course_id: myCourseId || prev.course_id,
-        }));
-      } else if (list.length > 0) {
-        setFormData((prev) => ({
-          ...prev,
-          trainer_id: prev.trainer_id || list[0].id,
-        }));
-      }
-    } catch {
-      // Non-critical if trainers list fails to load
-    }
-  };
+      return Array.isArray(data) ? data : (data.results || []);
+    },
+  });
 
-  const loadCourses = async () => {
-    try {
+  const { data: queriedCourses } = useQuery({
+    queryKey: ['courses'],
+    queryFn: async () => {
       const data = await fetchWithAuth('/api/admin/courses/');
-      const list = Array.isArray(data) ? data : (data.results || []);
-      setCourses(list);
-      if (list.length > 0 && !formData.course_id) {
-        setFormData((prev) => ({ ...prev, course_id: list[0].id }));
-      }
-    } catch {
-      // Non-critical if courses fail to load for non-admin
-    }
-  };
+      return Array.isArray(data) ? data : (data.results || []);
+    },
+  });
 
   useEffect(() => {
-    loadStudents();
-    loadTrainers();
-    loadCourses();
-  }, []);
+    if (queriedStudents) {
+      setStudents(queriedStudents);
+      setLoading(false);
+    }
+  }, [queriedStudents]);
+
+  useEffect(() => {
+    if (!studentsLoading && !queriedStudents && studentsQueryError) {
+      setError(studentsQueryError.message || 'Failed to load students');
+      setLoading(false);
+    }
+  }, [studentsLoading, queriedStudents, studentsQueryError]);
+
+  useEffect(() => {
+    if (!queriedTrainers) return;
+    setTrainers(queriedTrainers);
+    if (isTrainer && user) {
+      const me = queriedTrainers.find(
+        (t) =>
+          (user.email && t.email && t.email.toLowerCase() === user.email.toLowerCase()) ||
+          (user.username && t.username && t.username.toLowerCase() === user.username.toLowerCase())
+      );
+      const myCourseId = me?.domain_id || me?.course_id;
+      setFormData((prev) => ({
+        ...prev,
+        trainer_id: me?.id || prev.trainer_id,
+        course_id: myCourseId || prev.course_id,
+      }));
+    } else if (queriedTrainers.length > 0) {
+      setFormData((prev) => ({
+        ...prev,
+        trainer_id: prev.trainer_id || queriedTrainers[0].id,
+      }));
+    }
+  }, [queriedTrainers, isTrainer, user]);
+
+  useEffect(() => {
+    if (!queriedCourses) return;
+    setCourses(queriedCourses);
+    if (queriedCourses.length > 0) {
+      setFormData((prev) => ({ ...prev, course_id: prev.course_id || queriedCourses[0].id }));
+    }
+  }, [queriedCourses]);
+
+  const loadStudents = () => queryClient.invalidateQueries({ queryKey: ['students'] });
+
+  const prefetchStudentDetail = (studentId) => {
+    if (!studentId || String(studentId).startsWith('temp-')) return;
+    queryClient.prefetchQuery({
+      queryKey: ['student', String(studentId)],
+      queryFn: () => fetchWithAuth(`/api/students/${studentId}/`),
+      staleTime: 60 * 1000,
+    });
+  };
 
   const handleEnrollStudent = async (e) => {
     e.preventDefault();
@@ -1104,6 +1129,7 @@ export default function Students() {
                         background: isRowHighlighted ? 'rgba(254, 243, 199, 0.55)' : undefined,
                         boxShadow: isRowHighlighted ? 'inset 3px 0 0 #d97706' : undefined,
                       }}
+                      onMouseEnter={() => prefetchStudentDetail(s.id)}
                       onClick={() => navigate(`/students/${s.id}`)}
                     >
                       {/* STUDENT INFO */}
@@ -1271,7 +1297,8 @@ export default function Students() {
                               type="button"
                               className="btn-action btn-action-primary"
                               style={{ minWidth: 88 }}
-                              onClick={() => navigate(`/students/${s.id}`)}
+                              onMouseEnter={() => prefetchStudentDetail(s.id)}
+                      onClick={() => navigate(`/students/${s.id}`)}
                               title={s.status === 'pending_verification' ? 'View student profile to verify or reject' : 'View student profile'}
                             >
                               {s.status === 'pending_verification' ? (

@@ -1,3 +1,5 @@
+import { queryClient } from './queryClient';
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const _getCache = new Map();
 
@@ -16,6 +18,7 @@ export function getCachedData(endpoint) {
 
 export function clearApiCache() {
   _getCache.clear();
+  queryClient.clear();
 }
 
 export async function loginApi(username, password) {

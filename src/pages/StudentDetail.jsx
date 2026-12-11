@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Layout from '../components/Layout';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { Edit3, BookOpen, Mail, Phone, UserCheck, Calendar, Globe, Code2, FileText, Trash2, Plus, ShieldCheck, ClipboardList } from 'lucide-react';
@@ -11,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 export default function StudentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isTrainer = (user?.role || '').toLowerCase() === 'trainer' || (user?.role || '').toLowerCase() === 'mentor';
 
@@ -194,32 +196,6 @@ export default function StudentDetail() {
     }
   };
 
-  const loadStudentDetail = async (silent = false) => {
-    try {
-      if (!silent) setLoading(true);
-      setError('');
-      const data = await fetchWithAuth(`/api/students/${id}/`);
-      setStudent(data);
-      setSelectedPlacement(data.placement_status || 'in_training');
-      setEditForm({
-        name: data.full_name || '',
-        email: data.email || '',
-        phone: data.phone || '',
-        track: data.track || '',
-        status: data.status || 'active',
-        placement_status: data.placement_status || 'in_training',
-        photo_url: data.photo_url || '',
-        linkedin_url: data.linkedin_url || '',
-        portfolio_url: data.portfolio_url || '',
-        resume_url: data.resume_url || '',
-      });
-    } catch (err) {
-      if (!silent) setError(err.message || 'Failed to load student details');
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  };
-
   const handleAddMockInterview = async (e) => {
     e.preventDefault();
     setSavingMock(true);
@@ -327,21 +303,7 @@ export default function StudentDetail() {
     }
   };
 
-  // Load Student Modules & Syllabus Library
-  const loadStudentModules = async (silent = false) => {
-    if (!id) return;
-    try {
-      if (!silent) setModulesLoading(true);
-      const res = await fetchWithAuth(`/api/students/${id}/modules/`);
-      const list = Array.isArray(res) ? res : (res.results || []);
-      setModules(list);
-    } catch (err) {
-      console.error('Failed to load modules:', err);
-    } finally {
-      if (!silent) setModulesLoading(false);
-    }
-  };
-
+  // Load Syllabus Library
   const loadCourseSyllabusLibrary = async (courseId) => {
     if (!courseId) return;
     try {
@@ -362,14 +324,59 @@ export default function StudentDetail() {
     }
   };
 
+  const {
+    data: queriedStudent,
+    error: studentQueryError,
+  } = useQuery({
+    queryKey: ['student', String(id)],
+    queryFn: () => fetchWithAuth(`/api/students/${id}/`),
+    enabled: Boolean(id),
+  });
+
+  const { data: queriedModules } = useQuery({
+    queryKey: ['student-modules', String(id)],
+    queryFn: async () => {
+      const res = await fetchWithAuth(`/api/students/${id}/modules/`);
+      return Array.isArray(res) ? res : (res.results || []);
+    },
+    enabled: Boolean(id),
+  });
+
   useEffect(() => {
-    if (id) {
-      const hasCachedDetail = Boolean(getCachedData(`/api/students/${id}/`));
-      const hasCachedMods = Boolean(getCachedData(`/api/students/${id}/modules/`));
-      loadStudentDetail(hasCachedDetail);
-      loadStudentModules(hasCachedMods);
+    if (!queriedStudent) return;
+    setStudent(queriedStudent);
+    setLoading(false);
+    setSelectedPlacement(queriedStudent.placement_status || 'in_training');
+    setEditForm({
+      name: queriedStudent.full_name || '',
+      email: queriedStudent.email || '',
+      phone: queriedStudent.phone || '',
+      track: queriedStudent.track || '',
+      status: queriedStudent.status || 'active',
+      placement_status: queriedStudent.placement_status || 'in_training',
+      photo_url: queriedStudent.photo_url || '',
+      linkedin_url: queriedStudent.linkedin_url || '',
+      portfolio_url: queriedStudent.portfolio_url || '',
+      resume_url: queriedStudent.resume_url || '',
+    });
+  }, [queriedStudent]);
+
+  useEffect(() => {
+    if (studentQueryError && !student) {
+      setError(studentQueryError.message || 'Failed to load student details');
+      setLoading(false);
     }
-  }, [id]);
+  }, [studentQueryError, student]);
+
+  useEffect(() => {
+    if (queriedModules) {
+      setModules(queriedModules);
+      setModulesLoading(false);
+    }
+  }, [queriedModules]);
+
+  const loadStudentDetail = () => queryClient.invalidateQueries({ queryKey: ['student', String(id)] });
+  const loadStudentModules = () => queryClient.invalidateQueries({ queryKey: ['student-modules', String(id)] });
 
   useEffect(() => {
     if (student?.course) {
