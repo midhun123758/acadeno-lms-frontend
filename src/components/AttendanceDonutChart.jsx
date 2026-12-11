@@ -90,6 +90,30 @@ export default function AttendanceDonutChart({
   const initialKey = activeSlices[0]?.key || 'present';
   const [selectedKey, setSelectedKey] = useState(initialKey);
   const [hoveredKey, setHoveredKey] = useState(null);
+  const [animProgress, setAnimProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = null;
+    const duration = 680;
+    const startTime = performance.now();
+    setAnimProgress(0);
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Cubic ease-out for a smooth deceleration sweep
+      const eased = 1 - Math.pow(1 - t, 3);
+      setAnimProgress(eased);
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [activeTimeframe, totalSessions, breakdown]);
 
   useEffect(() => {
     if (activeSlices.length > 0 && !activeSlices.some((s) => s.key === selectedKey)) {
@@ -108,17 +132,17 @@ export default function AttendanceDonutChart({
   const midR = (outerR + innerR) / 2;
   const strokeW = outerR - innerR;
 
-  // Build divided angular slices
+  // Build divided angular slices (sweeping smoothly from 0° on start)
   let currentAngle = 0;
   const slicesWithAngles = activeSlices.map((item) => {
     const fraction = total > 0 ? item.count / total : item.percentage / 100;
-    const angleSpan = fraction * 360;
+    const angleSpan = fraction * 360 * animProgress;
     const startAngle = currentAngle;
     const endAngle = currentAngle + angleSpan;
     currentAngle = endAngle;
 
     const midAngle = (startAngle + endAngle) / 2;
-    const path = getSlicePath(center, center, innerR, outerR, startAngle, endAngle);
+    const path = angleSpan > 0.01 ? getSlicePath(center, center, innerR, outerR, startAngle, endAngle) : null;
 
     return {
       ...item,
@@ -129,6 +153,11 @@ export default function AttendanceDonutChart({
       path,
     };
   });
+
+  const fullSweepAngle = 359.98 * animProgress;
+  const fullSweepPath = isFullyAttended && animProgress < 0.999 && fullSweepAngle > 0.01
+    ? getSlicePath(center, center, innerR, outerR, 0, fullSweepAngle)
+    : null;
 
   const displayWeekDays = Array.isArray(weekDays) ? weekDays : [];
 
@@ -417,26 +446,37 @@ export default function AttendanceDonutChart({
               strokeWidth={strokeW}
             />
 
-            {/* If 100% fully attended, render full solid green circle */}
+            {/* If 100% fully attended, animate sweep then render full solid green circle */}
             {isFullyAttended ? (
-              <circle
-                cx={center}
-                cy={center}
-                r={midR}
-                fill="none"
-                stroke="#16a34a"
-                strokeWidth={strokeW}
-                style={{
-                  cursor: 'pointer',
-                  filter: hoveredKey === 'present'
-                    ? 'drop-shadow(0 6px 18px rgba(22, 163, 74, 0.5))'
-                    : 'drop-shadow(0 4px 12px rgba(22, 163, 74, 0.35))',
-                  transition: 'all 0.25s ease',
-                }}
-                onMouseEnter={() => setHoveredKey('present')}
-                onMouseLeave={() => setHoveredKey(null)}
-                onClick={() => setSelectedKey('present')}
-              />
+              fullSweepPath ? (
+                <path
+                  d={fullSweepPath}
+                  fill="#16a34a"
+                  style={{
+                    cursor: 'pointer',
+                    filter: 'drop-shadow(0 4px 12px rgba(22, 163, 74, 0.35))',
+                  }}
+                />
+              ) : (
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={midR}
+                  fill="none"
+                  stroke="#16a34a"
+                  strokeWidth={strokeW}
+                  style={{
+                    cursor: 'pointer',
+                    filter: hoveredKey === 'present'
+                      ? 'drop-shadow(0 6px 18px rgba(22, 163, 74, 0.5))'
+                      : 'drop-shadow(0 4px 12px rgba(22, 163, 74, 0.35))',
+                    transition: 'all 0.25s ease',
+                  }}
+                  onMouseEnter={() => setHoveredKey('present')}
+                  onMouseLeave={() => setHoveredKey(null)}
+                  onClick={() => setSelectedKey('present')}
+                />
+              )
             ) : (
               // Divided Slices based on attendance
               slicesWithAngles.map((seg) => {
@@ -446,6 +486,9 @@ export default function AttendanceDonutChart({
                 const dy = isSelected ? 8 * Math.sin(toRad(seg.midAngle)) : 0;
 
                 if (!seg.path) {
+                  if (seg.endAngle - seg.startAngle < 359.99) {
+                    return null;
+                  }
                   return (
                     <circle
                       key={seg.key}
