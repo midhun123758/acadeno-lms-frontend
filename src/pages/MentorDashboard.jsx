@@ -710,7 +710,7 @@ export default function MentorDashboard() {
         </div>
       </div>
 
-      <div className="card" style={{ padding: '20px', borderLeft: '4px solid #4f46e5', marginBottom: '34px' }}>
+      <div className="card" style={{ padding: '20px', borderLeft: '4px solid #4f46e5', marginBottom: '24px' }}>
             {/* Success Message Banner */}
             {attSuccessMsg && (
               <div style={{
@@ -1076,8 +1076,8 @@ export default function MentorDashboard() {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '22px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '18px' }}>
+          <div className="card" style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '14px' }}>
               <div className="tabs" style={{ marginBottom: 0 }}>
                 {[
                   ['all', 'All Tasks', tasks.length],
@@ -1098,7 +1098,7 @@ export default function MentorDashboard() {
             </div>
 
             {filteredTasks.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {filteredTasks.map((t) => {
                   const isToday = t.deadline === todayStr;
                   const isDone = t.status === 'completed';
@@ -1107,21 +1107,22 @@ export default function MentorDashboard() {
                       className={`trow ${isDone ? 'done' : ''}`}
                       key={t.id}
                       style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(220px, 1.4fr) minmax(240px, 1.3fr) auto',
+                        display: 'flex',
                         alignItems: 'center',
-                        gap: '20px',
-                        padding: '18px 22px',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 10,
+                        padding: '12px 16px',
                         borderLeft: isDone ? '4px solid #10b981' : isToday ? '4px solid #6366f1' : '4px solid transparent',
                         marginBottom: 0,
                       }}
                     >
-                      {/* Left: Task Message Only (Click to Expand Checklist) */}
+                      {/* Left: Task Title + Metadata (Click to Expand Checklist) */}
                       <div
                         className="tx"
-                        style={{ minWidth: 0, position: 'relative' }}
+                        style={{ flex: '1 1 260px', minWidth: 0, maxWidth: '100%', position: 'relative' }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <b
                             onClick={() => {
                               if (Array.isArray(t.student_topics) && t.student_topics.length > 0) {
@@ -1129,9 +1130,9 @@ export default function MentorDashboard() {
                               }
                             }}
                             style={{
-                              fontSize: '18px',
+                              fontSize: '15px',
                               fontWeight: 700,
-                              color: 'var(--ink)',
+                              color: isDone ? '#475569' : 'var(--ink)',
                               display: 'inline-block',
                               lineHeight: 1.35,
                               cursor: 'pointer',
@@ -1139,6 +1140,9 @@ export default function MentorDashboard() {
                           >
                             {t.title}
                           </b>
+                          <span className={`pill ${isDone ? 'ok' : t.status === 'in_progress' ? '' : 'warn'}`} style={{ fontSize: 11.5, fontWeight: 700 }}>
+                            {isDone ? 'Completed' : t.status === 'in_progress' ? 'In Progress' : 'Pending'}
+                          </span>
                           {Array.isArray(t.student_topics) && t.student_topics.length > 0 && (() => {
                             const totalItems = t.student_topics.length;
                             const doneItems = t.student_topics.filter((st) => st.completed).length;
@@ -1149,7 +1153,7 @@ export default function MentorDashboard() {
                                 onClick={() => setExpandedTaskId((cur) => (cur === t.id ? null : t.id))}
                                 className={`pill ${allDone ? 'ok' : ''}`}
                                 style={{
-                                  fontSize: 12,
+                                  fontSize: 11.5,
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                   border: allDone ? '1px solid #86efac' : '1px solid #c7d2fe',
@@ -1162,6 +1166,12 @@ export default function MentorDashboard() {
                               </button>
                             );
                           })()}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <Calendar size={12} /> Expected Completion: <b style={{ color: 'var(--ink)', fontWeight: 700 }}>{t.deadline || 'Today'}</b>
+                          </span>
                         </div>
 
                         {expandedTaskId === t.id && Array.isArray(t.student_topics) && t.student_topics.length > 0 && (
@@ -1190,7 +1200,7 @@ export default function MentorDashboard() {
                                   background: 'var(--surface)',
                                   border: '1px solid var(--line)',
                                   cursor: 'pointer',
-                                  fontSize: 14,
+                                  fontSize: 13.5,
                                 }}
                               >
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -1213,13 +1223,6 @@ export default function MentorDashboard() {
                           </div>
                         )}
 
-                      </div>
-
-                      {/* Middle: Expected Completion Date Only */}
-                      <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', fontSize: '15px', fontWeight: 600, color: 'var(--muted)' }}>
-                          <Calendar size={15} /> Expected Completion: <b style={{ color: 'var(--ink)', fontWeight: 700 }}>{t.deadline || 'Today'}</b>
-                        </span>
                       </div>
 
                       {/* Right: Actions */}
