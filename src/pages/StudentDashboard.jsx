@@ -33,10 +33,14 @@ export default function StudentDashboard() {
   }
 
   return (
-    <Layout 
-      title={`Hello, ${data?.student_name || 'Student'}`} 
-      subtitle={`Enrolled in ${data?.domain_name || 'Course'} (${data?.track || ''})`}
-    >
+    <Layout>
+      <div className="head">
+        <div>
+          <h1>Hello, {data?.student_name || 'Student'}</h1>
+          <p>Enrolled in {data?.domain_name || 'Course'}{data?.track ? ` (${data.track})` : ''}</p>
+        </div>
+      </div>
+
       {/* Metric Cards */}
       <div className="metrics-grid">
         <div className="metric-box">
@@ -84,26 +88,28 @@ export default function StudentDashboard() {
           </div>
 
           {data?.mocks?.length > 0 ? (
-            <table className="lms-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Round</th>
-                  <th>Score</th>
-                  <th>Feedback</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.mocks.map((m) => (
-                  <tr key={m.id}>
-                    <td>{m.date}</td>
-                    <td><span className="pill-badge">{m.round_type}</span></td>
-                    <td><b>{m.score} / 10</b></td>
-                    <td className="text-muted">{m.feedback || '—'}</td>
+            <div className="table-responsive">
+              <table className="lms-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Round</th>
+                    <th>Score</th>
+                    <th>Feedback</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.mocks.map((m) => (
+                    <tr key={m.id}>
+                      <td>{m.date}</td>
+                      <td><span className="pill-badge">{m.round_type}</span></td>
+                      <td><b>{m.score} / 10</b></td>
+                      <td className="text-muted">{m.feedback || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <div className="empty-state">No mock interviews recorded yet.</div>
           )}

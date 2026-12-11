@@ -659,9 +659,9 @@ export default function Students() {
             border: '1px solid var(--line)',
           }}
         >
-          <div style={{ display: 'flex', gap: 12, flex: 1, minWidth: 260, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 12, flex: 1, minWidth: 0, flexWrap: 'wrap', alignItems: 'center' }}>
             {/* SEARCH INPUT */}
-            <div style={{ position: 'relative', flex: 1, minWidth: 240, display: 'flex', alignItems: 'center' }}>
+            <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0, display: 'flex', alignItems: 'center' }}>
               <span
                 style={{
                   position: 'absolute',

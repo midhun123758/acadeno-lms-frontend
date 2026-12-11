@@ -98,7 +98,7 @@ export default function Courses() {
       <div className="card" style={{ padding: '18px 20px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           {/* Search Input */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1', minWidth: '260px', maxWidth: '420px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 220px', minWidth: 0, maxWidth: '420px' }}>
             <input
               type="text"
               className="inp"

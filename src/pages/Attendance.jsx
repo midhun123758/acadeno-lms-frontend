@@ -448,7 +448,7 @@ export default function Attendance() {
 
           {/* SCOPE / TRAINER SELECTOR (Admin Only) */}
           {isAdmin && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface)', padding: '10px 16px', borderRadius: 14, border: '1px solid var(--line)', boxShadow: 'var(--shadow)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, background: 'var(--surface)', padding: '10px 16px', borderRadius: 14, border: '1px solid var(--line)', boxShadow: 'var(--shadow)', maxWidth: '100%' }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>View Scope:</span>
               <select
                 value={selectedTrainerId}
@@ -462,7 +462,8 @@ export default function Attendance() {
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  minWidth: 240,
+                  minWidth: 0,
+                  maxWidth: '100%',
                 }}
               >
                 <option value="ALL">Entire Academy (All Trainers)</option>

@@ -27,6 +27,16 @@
   --shadow: 0 8px 24px rgba(106, 60, 196, 0.10);
   --f-display: 'Poppins', system-ui, -apple-system, sans-serif;
   --f-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --container-max: 1140px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-card: 18px;
+  --radius-lg: 22px;
 }
 
 * {
@@ -362,16 +372,29 @@ svg.i {
 }
 
 #view {
-  max-width: 1140px;
+  max-width: var(--container-max);
   width: 100%;
   margin: 0 auto;
 }
 
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-xl);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .top {
   position: relative;
-  max-width: 1140px;
+  max-width: var(--container-max);
   width: 100%;
-  margin: 0 auto 16px;
+  margin: 0 auto var(--space-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -520,11 +543,11 @@ svg.i {
 /* Sections & Headers */
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: var(--space-lg);
 }
 
 .head h1 {
@@ -534,15 +557,16 @@ svg.i {
 
 .head p {
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .sec {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 34px 0 16px;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin: 28px 0 14px;
 }
 
 .sec h2 {
@@ -624,8 +648,8 @@ svg.i {
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 18px;
+  border-radius: var(--radius-card);
+  padding: 20px;
   box-shadow: var(--shadow);
   min-width: 0;
 }
@@ -680,9 +704,9 @@ svg.i {
 /* Dashboard Banner */
 .banner {
   position: relative;
-  margin: 10px 0 0;
-  border-radius: 24px;
-  padding: 30px 34px 32px;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
   color: #fff;
   min-height: 176px;
   display: flex;
@@ -1686,19 +1710,21 @@ svg.i {
     backdrop-filter: blur(2px);
     z-index: 1550;
   }
-  .frame {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 10px;
-    border-radius: 18px;
-    gap: 12px;
+  .frame,
+  .frame.side-collapsed {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 12px;
+    border-radius: 0;
+    gap: 0 !important;
     height: auto;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow: visible;
   }
   .content {
     height: auto;
     overflow-y: visible;
-    padding-right: 0;
+    padding: 0 4px 24px;
   }
   .side {
     position: fixed;
@@ -1795,6 +1821,12 @@ svg.i {
   .week-strip-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .top {
     flex-wrap: wrap;
     gap: 10px;
@@ -1813,7 +1845,7 @@ svg.i {
     padding: 18px !important;
   }
   .card {
-    padding: 14px;
+    padding: 16px;
     border-radius: 14px;
   }
   .tabs {
@@ -1826,9 +1858,23 @@ svg.i {
     white-space: nowrap;
     flex-shrink: 0;
   }
+  .trow {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 520px) {
+  .frame,
+  .frame.side-collapsed {
+    padding: 8px;
+  }
+  .content {
+    padding: 0 2px 20px;
+  }
+  .top {
+    margin-bottom: 12px;
+  }
   .banner {
     padding: 18px;
     margin-top: 0;
@@ -1848,6 +1894,14 @@ svg.i {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cards,
+  .tiles,
+  .sgrid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .stat {
     padding: 14px !important;
@@ -2284,4 +2338,154 @@ svg.i {
   .kpi-grid-4 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== STUDENT PORTAL LAYOUT & PANELS ===== */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.metric-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.metric-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metric-lbl {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.metric-num {
+  font: 600 24px/1.2 var(--f-display);
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.card-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--space-md);
+}
+
+.panel-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.lms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.lms-table th {
+  padding: 10px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.lms-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.lms-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+.pill-badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.pill-badge.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--line);
+}
+
+.error-banner {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-size: 13.5px;
+  font-weight: 600;
 }

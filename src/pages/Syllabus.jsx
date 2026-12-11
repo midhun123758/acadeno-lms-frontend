@@ -242,7 +242,7 @@ export default function Syllabus() {
               </label>
               <select
                 className="inp"
-                style={{ minWidth: '220px', fontWeight: 600 }}
+                style={{ minWidth: 0, width: '100%', maxWidth: '300px', fontWeight: 600 }}
                 value={selectedCourseId}
                 onChange={(e) => setSelectedCourseId(e.target.value)}
               >

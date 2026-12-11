@@ -155,7 +155,7 @@ export default function LeaveRequests() {
             ))}
           </div>
 
-          <div style={{ position: 'relative', minWidth: 240 }}>
+          <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0, maxWidth: 320 }}>
             <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }} />
             <input
               type="text"

@@ -601,7 +601,7 @@ export default function AdminDashboard() {
                   ))}
                 </div>
 
-                <div style={{ minWidth: '220px' }}>
+                <div style={{ flex: '1 1 200px', minWidth: 0, maxWidth: 280 }}>
                   <input
                     type="text"
                     className="inp"

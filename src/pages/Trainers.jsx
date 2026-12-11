@@ -746,7 +746,7 @@ export default function Trainers() {
   return (
     <Layout activeTab="trainers">
       {/* Page Header */}
-      <div className="head" style={{ marginTop: '10px' }}>
+      <div className="head">
         <div>
           <h1>Trainers</h1>
           <p>
