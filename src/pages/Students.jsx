@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { Users, Search, FileText, ShieldCheck, CheckCheck, Clock, Ban, Trash2, Award, MoreHorizontal, ChevronLeft, ChevronRight, Eye, AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 
@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Students() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const cachedStudents = getCachedData('/api/students/');
   const cachedStudentList = cachedStudents ? (Array.isArray(cachedStudents) ? cachedStudents : cachedStudents.results || []) : [];
@@ -21,7 +22,7 @@ export default function Students() {
   const [search, setSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState('ALL');
   const [selectedTrainerId, setSelectedTrainerId] = useState('ALL');
-  const [statusTabFilter, setStatusTabFilter] = useState('ALL');
+  const [statusTabFilter, setStatusTabFilter] = useState(() => searchParams.get('status') || 'ALL');
   const [sortBy, setSortBy] = useState('name_asc');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -334,8 +335,18 @@ export default function Students() {
     return matchesSearch && matchesCourse && matchesTrainer && matchesStatus;
   });
 
-  // Sort students
+  // Sort students (keep newly enrolled / pending verification students at the top)
   const sortedStudents = [...filteredStudents].sort((a, b) => {
+    const aIsNew = a._optimistic || a.status === 'pending_verification' || a.status === 'pending';
+    const bIsNew = b._optimistic || b.status === 'pending_verification' || b.status === 'pending';
+    if (aIsNew !== bIsNew) {
+      return aIsNew ? -1 : 1;
+    }
+    if (aIsNew && bIsNew) {
+      if (a._optimistic !== b._optimistic) return a._optimistic ? -1 : 1;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    }
+
     const nameA = (a.full_name || a.name || a.username || '').toLowerCase();
     const nameB = (b.full_name || b.name || b.username || '').toLowerCase();
     if (sortBy === 'name_asc') {
@@ -361,6 +372,13 @@ export default function Students() {
     }
     return 0;
   });
+
+  useEffect(() => {
+    const statusParam = searchParams.get('status');
+    if (statusParam) {
+      setStatusTabFilter(statusParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -1056,6 +1074,8 @@ export default function Students() {
                   const pct = att.percentage !== undefined ? att.percentage : 100;
                   const today = att.today_status || 'unmarked';
 
+                  const isNewPending = s._optimistic || s.status === 'pending_verification' || s.status === 'pending';
+
                   return (
                     <tr
                       key={s.id}
@@ -1063,6 +1083,8 @@ export default function Students() {
                         borderBottom: '1px solid var(--line)',
                         transition: 'background 0.2s',
                         cursor: 'pointer',
+                        background: isNewPending ? 'rgba(254, 243, 199, 0.48)' : undefined,
+                        boxShadow: isNewPending ? 'inset 3px 0 0 #d97706' : undefined,
                       }}
                       onClick={() => navigate(`/students/${s.id}`)}
                     >

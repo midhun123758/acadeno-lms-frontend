@@ -265,11 +265,26 @@ export default function NotificationBell() {
     }
   };
 
+  const resolveNotificationLink = (notif) => {
+    if (!notif) return null;
+    const text = `${notif.title || ''} ${notif.message || ''}`.toLowerCase();
+    if (
+      notif.category === 'student_verification' ||
+      text.includes('pending verification') ||
+      text.includes('enrollment verification') ||
+      (text.includes('enroll') && text.includes('student') && !text.includes('approved'))
+    ) {
+      return '/students?status=pending_verification';
+    }
+    return notif.link || null;
+  };
+
   const handleMarkRead = async (notif) => {
     await markNotificationRead(notif);
     setOpen(false);
-    if (notif?.link) {
-      navigate(notif.link);
+    const targetLink = resolveNotificationLink(notif);
+    if (targetLink) {
+      navigate(targetLink);
     } else {
       setAlertModal(notif);
     }
@@ -679,12 +694,12 @@ export default function NotificationBell() {
               >
                 Dismiss
               </button>
-              {alertModal.link && (
+              {resolveNotificationLink(alertModal) && (
                 <button
                   type="button"
                   className="btn sm"
                   onClick={() => {
-                    const targetLink = alertModal.link;
+                    const targetLink = resolveNotificationLink(alertModal);
                     markNotificationRead(alertModal);
                     setAlertModal(null);
                     navigate(targetLink);
