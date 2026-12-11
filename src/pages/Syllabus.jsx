@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { Trash2, FileText, Upload } from 'lucide-react';
+import { Trash2, FileText, Upload, Pencil } from 'lucide-react';
 
 import { fetchWithAuth } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -24,8 +24,9 @@ export default function Syllabus() {
   const [error, setError] = useState('');
   const [draggedIdx, setDraggedIdx] = useState(null);
 
-  // Add Module Modal
+  // Add / Edit Module Modal
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingModuleId, setEditingModuleId] = useState(null);
   const [newModule, setNewModule] = useState({
     title: '',
     weeks: 4,
@@ -146,8 +147,29 @@ export default function Syllabus() {
   };
 
 
-  // 4. Add new module (optimistic + background sync)
-  const handleAddModule = async (e) => {
+  const openAddModal = () => {
+    setEditingModuleId(null);
+    setNewModule({ title: '', weeks: 4, order: modules.length + 1, topicsText: '', pdfFile: null });
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (m) => {
+    const topicsStr = Array.isArray(m.topics)
+      ? m.topics.map((t) => t.title || t).filter(Boolean).join(', ')
+      : '';
+    setEditingModuleId(m.id);
+    setNewModule({
+      title: m.title || '',
+      weeks: m.weeks || 4,
+      order: m.order || 1,
+      topicsText: topicsStr,
+      pdfFile: null,
+    });
+    setShowAddModal(true);
+  };
+
+  // 4. Add or Edit module (optimistic + background sync)
+  const handleSaveModule = async (e) => {
     e.preventDefault();
     if (!newModule.title.trim()) {
       alert('Module title is required');
@@ -169,31 +191,51 @@ export default function Syllabus() {
     }
 
     const prevModules = modules;
-    const tempId = `temp-${Date.now()}`;
-    const optimisticModule = {
-      id: tempId,
-      title: newModule.title.trim(),
-      weeks: parseInt(newModule.weeks) || 4,
-      order: parseInt(newModule.order) || (modules.length + 1),
-      topics: topicsList,
-      is_done: false,
-      pdf_url: null,
-    };
+    const isEditing = Boolean(editingModuleId);
+    const targetId = editingModuleId;
 
-    setModules((prev) => [...prev, optimisticModule]);
+    if (isEditing) {
+      setModules((prev) =>
+        prev.map((m) =>
+          m.id === targetId
+            ? {
+                ...m,
+                title: newModule.title.trim(),
+                weeks: parseInt(newModule.weeks) || 4,
+                order: parseInt(newModule.order) || m.order,
+                topics: topicsList.map((t, idx) => ({ id: `${targetId}-t-${idx}`, title: t })),
+              }
+            : m
+        )
+      );
+    } else {
+      const tempId = `temp-${Date.now()}`;
+      const optimisticModule = {
+        id: tempId,
+        title: newModule.title.trim(),
+        weeks: parseInt(newModule.weeks) || 4,
+        order: parseInt(newModule.order) || (modules.length + 1),
+        topics: topicsList,
+        is_done: false,
+        pdf_url: null,
+      };
+      setModules((prev) => [...prev, optimisticModule]);
+    }
+
     setShowAddModal(false);
+    setEditingModuleId(null);
     setNewModule({ title: '', weeks: 4, order: modules.length + 2, topicsText: '', pdfFile: null });
     setSubmitting(true);
 
     try {
-      await fetchWithAuth('/api/admin/syllabus/', {
-        method: 'POST',
+      await fetchWithAuth(isEditing ? `/api/admin/syllabus/${targetId}/` : '/api/admin/syllabus/', {
+        method: isEditing ? 'PATCH' : 'POST',
         body: formData,
       });
       loadModules(selectedCourseId, selectedDuration, true);
     } catch (err) {
       setModules(prevModules);
-      alert(err.message || 'Failed to add module');
+      alert(err.message || (isEditing ? 'Failed to update module' : 'Failed to add module'));
     } finally {
       setSubmitting(false);
     }
@@ -273,7 +315,7 @@ export default function Syllabus() {
             </div>
           </div>
 
-          <button className="btn sm" onClick={() => setShowAddModal(true)}>
+          <button className="btn sm" onClick={openAddModal}>
             + Add Syllabus Module
           </button>
         </div>
@@ -398,38 +440,48 @@ export default function Syllabus() {
                         </span>
                       </a>
                     )}
-                    {!isTrainer && (
-                      <>
-                        <label
-                          className="btn ghost sm"
-                          style={{ cursor: 'pointer', margin: 0 }}
-                          onClick={(e) => e.stopPropagation()}
-                          title={m.pdf_url ? 'Replace module PDF' : 'Upload module PDF'}
-                        >
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                            <Upload size={13} /> {uploadingPdfId === m.id ? 'Uploading...' : (m.pdf_url ? 'Replace PDF' : 'Add PDF')}
-                          </span>
-                          <input
-                            type="file"
-                            accept=".pdf,application/pdf"
-                            style={{ display: 'none' }}
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) handleUploadModulePdf(m.id, file);
-                              e.target.value = '';
-                            }}
-                          />
-                        </label>
-                        <button
-                          className="btn ghost sm"
-                          style={{ color: 'var(--bad)', borderColor: 'var(--line)', cursor: 'pointer' }}
-                          onClick={() => handleDeleteModule(m.id, m.title)}
-                          title="Delete from master curriculum"
-                        >
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Trash2 size={13} /> Delete</span>
-                        </button>
-                      </>
-                    )}
+                    <button
+                      type="button"
+                      className="btn ghost sm"
+                      style={{ cursor: 'pointer' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEditModal(m);
+                      }}
+                      title="Edit syllabus module"
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Pencil size={13} /> Edit
+                      </span>
+                    </button>
+                    <label
+                      className="btn ghost sm"
+                      style={{ cursor: 'pointer', margin: 0 }}
+                      onClick={(e) => e.stopPropagation()}
+                      title={m.pdf_url ? 'Replace module PDF' : 'Upload module PDF'}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Upload size={13} /> {uploadingPdfId === m.id ? 'Uploading...' : (m.pdf_url ? 'Replace PDF' : 'Add PDF')}
+                      </span>
+                      <input
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleUploadModulePdf(m.id, file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      className="btn ghost sm"
+                      style={{ color: 'var(--bad)', borderColor: 'var(--line)', cursor: 'pointer' }}
+                      onClick={() => handleDeleteModule(m.id, m.title)}
+                      title="Delete from master curriculum"
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Trash2 size={13} /> Delete</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -442,15 +494,15 @@ export default function Syllabus() {
         )}
       </section>
 
-      {/* ADD MODULE MODAL */}
+      {/* ADD / EDIT MODULE MODAL */}
       {showAddModal && (
         <div className="overlay" onClick={() => setShowAddModal(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <h2>Add Syllabus Module</h2>
+            <h2>{editingModuleId ? 'Edit Syllabus Module' : 'Add Syllabus Module'}</h2>
             <p className="small muted" style={{ marginBottom: '16px' }}>
-              Add a new module to {currentCourse?.name || 'Course'} ({selectedDuration} Months Track).
+              {editingModuleId ? 'Update module details for' : 'Add a new module to'} {currentCourse?.name || 'Course'} ({selectedDuration} Months Track).
             </p>
-            <form onSubmit={handleAddModule}>
+            <form onSubmit={handleSaveModule}>
               <div className="fld">
                 <label>Module Title *</label>
                 <input
@@ -513,7 +565,7 @@ export default function Syllabus() {
                   Cancel
                 </button>
                 <button type="submit" className="btn" disabled={submitting}>
-                  {submitting ? 'Adding...' : 'Add Module'}
+                  {submitting ? 'Saving...' : (editingModuleId ? 'Save Changes' : 'Add Module')}
                 </button>
               </div>
             </form>
