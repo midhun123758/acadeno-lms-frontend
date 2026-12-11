@@ -609,26 +609,23 @@ export default function DailyTasks() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div className="task-actions">
                     <button
                       type="button"
-                      className="btn ghost sm"
-                      style={{ fontSize: '13px', fontWeight: 600, padding: '6px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                      className="btn ghost sm task-view-btn"
                       onClick={() => setViewTaskId(t.id)}
                     >
                       <Eye size={14} /> View
                     </button>
                     <button
-                      className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                      style={{ minWidth: '130px', fontSize: '14px', fontWeight: 700, padding: '8px 14px' }}
+                      className={`btn ${isDone ? 'ghost' : 'sm'} task-status-btn`}
                       onClick={() => handleToggleTaskStatus(t.id, t.status)}
                     >
                       {isDone ? 'Reopen' : isAdmin ? 'Settle Task' : 'Mark Completed'}
                     </button>
                     <button
                       type="button"
-                      className="btn ghost sm"
-                      style={{ padding: '6px 10px' }}
+                      className="btn ghost sm task-icon-btn"
                       title="Edit task"
                       onClick={() => openEditModal(t)}
                     >
@@ -636,8 +633,8 @@ export default function DailyTasks() {
                     </button>
                     <button
                       type="button"
-                      className="btn ghost sm"
-                      style={{ padding: '6px 10px', color: '#ef4444' }}
+                      className="btn ghost sm task-icon-btn"
+                      style={{ color: '#ef4444' }}
                       title="Delete task"
                       onClick={() => handleDeleteTask(t.id)}
                     >

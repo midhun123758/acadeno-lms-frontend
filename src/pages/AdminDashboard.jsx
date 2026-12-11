@@ -843,27 +843,25 @@ export default function AdminDashboard() {
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <div className="task-actions">
                           <button
                             type="button"
-                            className="btn ghost sm"
-                            style={{ fontSize: 13, fontWeight: 600, padding: '6px 10px', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                            className="btn ghost sm task-view-btn"
                             onClick={() => navigate('/daily-tasks')}
                           >
                             <Eye size={14} /> View
                           </button>
                           <button
                             type="button"
-                            className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                            style={{ minWidth: 118, fontSize: 13.5, fontWeight: 700, padding: '7px 14px' }}
+                            className={`btn ${isDone ? 'ghost' : 'sm'} task-status-btn`}
                             onClick={() => handleToggleAdminTask(t.id, t.status)}
                           >
                             {isDone ? 'Reopen' : 'Settle Task'}
                           </button>
                           <button
                             type="button"
-                            className="btn ghost sm"
-                            style={{ padding: '6px 10px', color: '#ef4444' }}
+                            className="btn ghost sm task-icon-btn"
+                            style={{ color: '#ef4444' }}
                             title="Delete task"
                             onClick={() => handleDeleteAdminTask(t.id)}
                           >

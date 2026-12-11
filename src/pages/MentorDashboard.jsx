@@ -1223,19 +1223,17 @@ export default function MentorDashboard() {
                       </div>
 
                       {/* Right: Actions */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'flex-end', flexShrink: 0 }}>
+                      <div className="task-actions">
                         <button
                           type="button"
-                          className={`btn ${isDone ? 'ghost' : 'sm'}`}
-                          style={{ minWidth: '130px', fontSize: '14px', fontWeight: 700, padding: '8px 14px' }}
+                          className={`btn ${isDone ? 'ghost' : 'sm'} task-status-btn`}
                           onClick={() => handleToggleTask(t.id, t.status)}
                         >
                           {isDone ? 'Reopen' : 'Mark Completed'}
                         </button>
                         <button
                           type="button"
-                          className="btn ghost sm"
-                          style={{ padding: '6px 10px' }}
+                          className="btn ghost sm task-icon-btn"
                           title="Edit task"
                           onClick={() => openEditTaskModal(t)}
                         >
@@ -1243,8 +1241,8 @@ export default function MentorDashboard() {
                         </button>
                         <button
                           type="button"
-                          className="btn ghost sm"
-                          style={{ padding: '6px 10px', color: '#ef4444' }}
+                          className="btn ghost sm task-icon-btn"
+                          style={{ color: '#ef4444' }}
                           title="Delete task"
                           onClick={() => handleDeleteTask(t.id)}
                         >
